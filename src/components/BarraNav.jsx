@@ -2,6 +2,7 @@ const PANTALLAS = [
   ['hoy', 'Hoy'],
   ['progreso', 'Progreso'],
   ['rutinas', 'Rutinas'],
+  ['timer', 'Timer'],
 ]
 
 export default function BarraNav({ actual, onCambiar }) {

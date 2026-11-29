@@ -2,8 +2,10 @@ import { useState } from 'react'
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
 } from 'firebase/auth'
 import { auth } from '../firebase/config'
+import Logo from '../components/Logo.jsx'
 
 const mensajes = {
   'auth/invalid-email': 'Revisá el email.',
@@ -19,6 +21,19 @@ export default function Login() {
   const [modo, setModo] = useState('entrar')
   const [error, setError] = useState('')
   const [verPass, setVerPass] = useState(false)
+  const [aviso, setAviso] = useState('')
+
+  async function recuperar() {
+    setError('')
+    setAviso('')
+    if (!email) return setError('Escribí tu email arriba y tocá de nuevo.')
+    try {
+        await sendPasswordResetEmail(auth, email)
+        setAviso('Si ese email tiene cuenta, te enviamos un mail para cambiar la contraseña. Revisá también el spam.')
+    } catch (err) {
+        setError(mensajes[err.code] || 'No se pudo enviar el mail.')
+    }
+  }
 
   async function enviar(e) {
     e.preventDefault()
@@ -36,8 +51,10 @@ export default function Login() {
 
   return (
     <main>
-      <h1>Motiva-T</h1>
-      <p className="suave">Tu entrenamiento, día a día.</p>
+      <div className="login-logo">
+        <Logo grande />
+        <p className="suave">Tu entrenamiento, día a día.</p>
+      </div>
       <form className="tarjeta" onSubmit={enviar}>
         <label>
           Email
@@ -63,9 +80,15 @@ export default function Login() {
             </div>
         </label>
         <p className="error">{error}</p>
+        {aviso && <p className="aviso">{aviso}</p>}
         <button className="boton" type="submit">
           {modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}
         </button>
+        {modo === 'entrar' && (
+            <button className="boton-link" type="button" onClick={recuperar}>
+                Olvidé mi contraseña
+            </button>
+        )}
         <button
           className="boton-link"
           type="button"

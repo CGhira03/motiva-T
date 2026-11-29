@@ -5,10 +5,10 @@ export default function Anillo({ porcentaje }) {
   return (
     <div className="anillo">
       <svg width="128" height="128" viewBox="0 0 128 128">
-        <circle cx="64" cy="64" r={r} fill="none" stroke="#f3e6b3" strokeWidth="12" />
+        <circle className="anillo-pista" cx="64" cy="64" r={r} fill="none" strokeWidth="12" />
         <circle
+          className={`anillo-prog ${lleno ? 'lleno' : ''}`}
           cx="64" cy="64" r={r} fill="none"
-          stroke={lleno ? '#f5b700' : '#2f6f4f'}
           strokeWidth="12" strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - (porcentaje || 0))}

@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
-import { signOut } from 'firebase/auth'
-import { auth } from './firebase/config'
-import { cargarOCrearPerfil, cargarRegistros, guardarRegistro, guardarPlan } from './firebase/datos'
+import { cargarOCrearPerfil, cargarRegistros, guardarRegistro, guardarPlan, guardarPerfil, guardarMigracion } from './firebase/datos'
 import { useAuth } from './hooks/useAuth.jsx'
+import { hoy, ymd } from './logic/fechas'
+import { migrarPlan, migrarRegistros } from './logic/migracion'
 import Login from './pages/Login.jsx'
 import Hoy from './pages/Hoy.jsx'
 import Progreso from './pages/Progreso.jsx'
 import Rutinas from './pages/Rutinas.jsx'
+import Temporizador from './pages/Temporizador.jsx'
+import Perfil from './pages/Perfil.jsx'
 import BarraNav from './components/BarraNav.jsx'
+import Logo from './components/Logo.jsx'
+import Avatar from './components/Avatar.jsx'
 
 export default function App() {
   const user = useAuth()
@@ -15,6 +19,17 @@ export default function App() {
   const [registros, setRegistros] = useState({})
   const [pantalla, setPantalla] = useState('hoy')
   const [error, setError] = useState('')
+  const [, setDia] = useState(ymd(hoy()))
+
+  useEffect(() => {
+    const revisar = () => setDia(ymd(hoy()))
+    const id = setInterval(revisar, 60000)
+    document.addEventListener('visibilitychange', revisar)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', revisar)
+    }
+  }, [])
 
   useEffect(() => {
     if (!user) {
@@ -23,9 +38,31 @@ export default function App() {
       setPantalla('hoy')
       return
     }
-    Promise.all([cargarOCrearPerfil(user), cargarRegistros(user.uid)])
-      .then(([p, r]) => { setPerfil(p); setRegistros(r) })
-      .catch((e) => setError(e.message))
+    let activo = true
+    ;(async () => {
+      try {
+        let [p, r] = await Promise.all([cargarOCrearPerfil(user), cargarRegistros(user.uid)])
+        // Convierte los bloques de texto del plan viejo a ejercicios del catálogo
+        const mig = migrarPlan(p.plan)
+        if (mig.cambio) {
+          const nuevos = migrarRegistros(r, mig.mapas)
+          try {
+            await guardarMigracion(user.uid, mig.plan, nuevos)
+            p = { ...p, plan: mig.plan }
+            r = { ...r, ...nuevos }
+          } catch (e) {
+            console.error('No se pudo convertir el plan todavía:', e)
+          }
+        }
+        if (activo) {
+          setPerfil(p)
+          setRegistros(r)
+        }
+      } catch (e) {
+        if (activo) setError(e.message)
+      }
+    })()
+    return () => { activo = false }
   }, [user])
 
   async function cambiar(fecha, hechos) {
@@ -40,8 +77,15 @@ export default function App() {
   }
 
   async function cambiarPlan(plan) {
-    await guardarPlan(user.uid, plan)
-    setPerfil((p) => ({ ...p, plan }))
+    const eraVacio = Object.values(perfil.plan).every((d) => !d || d.length === 0)
+    const inicio = eraVacio ? ymd(hoy()) : perfil.inicio
+    await guardarPlan(user.uid, plan, inicio)
+    setPerfil((p) => ({ ...p, plan, inicio }))
+  }
+
+  async function cambiarPerfil(datos) {
+    await guardarPerfil(user.uid, datos)
+    setPerfil((p) => ({ ...p, ...datos }))
   }
 
   if (user === undefined) return <main><p className="suave">Cargando…</p></main>
@@ -53,13 +97,21 @@ export default function App() {
     <>
       <main className="con-nav">
         <div className="barra">
-          <strong>Motiva-T</strong>
-          <button className="boton-link chico" onClick={() => signOut(auth)}>Salir</button>
+          <Logo />
+          <button className="avatar-btn" onClick={() => setPantalla('perfil')} aria-label="Mi perfil">
+            <Avatar foto={perfil.foto} nombre={perfil.nombre || user.email} />
+          </button>
         </div>
         {error && <p className="error">{error}</p>}
-        {pantalla === 'hoy' && <Hoy perfil={perfil} registros={registros} onCambiar={cambiar} />}
+        {pantalla === 'hoy' && (
+          <Hoy key={ymd(hoy())} perfil={perfil} registros={registros} onCambiar={cambiar} onIrARutinas={() => setPantalla('rutinas')} />
+        )}
         {pantalla === 'progreso' && <Progreso perfil={perfil} registros={registros} />}
-        {pantalla === 'rutinas' && <Rutinas perfil={perfil} onGuardarPlan={cambiarPlan} />}
+        {pantalla === 'rutinas' && (
+          <Rutinas perfil={perfil} onGuardarPlan={cambiarPlan} onIrAPerfil={() => setPantalla('perfil')} />
+        )}
+        {pantalla === 'timer' && <Temporizador />}
+        {pantalla === 'perfil' && <Perfil perfil={perfil} email={user.email} onGuardar={cambiarPerfil} />}
       </main>
       <BarraNav actual={pantalla} onCambiar={setPantalla} />
     </>

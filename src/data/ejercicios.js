@@ -1,0 +1,195 @@
+// Catálogo de ejercicios y deportes de Motiva-T.
+// met = equivalente metabólico (Compendio de Actividades Físicas), valores redondeados.
+// Calorías ≈ met × peso (kg) × horas. Es una estimación, no una medición exacta.
+// medida: 't' = minutos · 'r' = series x repeticiones (seg = segundos por repetición) · 's' = series x segundos (isométricos)
+
+export const CATEGORIAS = [
+  { id: 'cardio', nombre: 'Cardio', icono: '🏃' },
+  { id: 'calistenia', nombre: 'Cuerpo libre', icono: '🤸' },
+  { id: 'core', nombre: 'Abdominales y core', icono: '🎯' },
+  { id: 'pesas', nombre: 'Pesas y máquinas', icono: '🏋️' },
+  { id: 'movilidad', nombre: 'Movilidad y yoga', icono: '🧘' },
+  { id: 'equipo', nombre: 'Deportes de equipo', icono: '⚽' },
+  { id: 'raqueta', nombre: 'Raqueta', icono: '🎾' },
+  { id: 'combate', nombre: 'Combate', icono: '🥊' },
+  { id: 'agua', nombre: 'Agua', icono: '🏊' },
+  { id: 'aire', nombre: 'Aire libre', icono: '🏔️' },
+  { id: 'baile', nombre: 'Baile', icono: '💃' },
+]
+
+export const EQUIPOS = {
+  ninguno: 'Sin equipo', soga: 'Soga', mancuernas: 'Mancuernas', barra: 'Barra',
+  maquina: 'Máquina de gimnasio', bici: 'Bicicleta', pileta: 'Pileta', cancha: 'Cancha',
+  banda: 'Banda elástica', otro: 'Otro elemento',
+}
+
+// [id, nombre, categoría, ícono, MET, medida, equipo, nivel (1 a 3), seg por repetición]
+const FILAS = [
+  // ---- Cardio
+  ['caminar_suave', 'Caminata suave', 'cardio', '🚶', 2.8, 't', 'ninguno', 1, 0],
+  ['caminar_rapido', 'Caminata rápida', 'cardio', '🚶', 4.3, 't', 'ninguno', 1, 0],
+  ['caminar_cuesta', 'Caminata en subida', 'cardio', '🥾', 5.3, 't', 'ninguno', 2, 0],
+  ['caminar_perro', 'Pasear al perro', 'cardio', '🐕', 3.0, 't', 'ninguno', 1, 0],
+  ['trote_suave', 'Trote suave', 'cardio', '🏃', 7.0, 't', 'ninguno', 2, 0],
+  ['correr_medio', 'Correr (ritmo medio)', 'cardio', '🏃', 9.8, 't', 'ninguno', 2, 0],
+  ['correr_rapido', 'Correr (ritmo rápido)', 'cardio', '💨', 11.8, 't', 'ninguno', 3, 0],
+  ['intervalos', 'Intervalos de velocidad', 'cardio', '⚡', 10.0, 't', 'ninguno', 3, 0],
+  ['soga_lenta', 'Soga (ritmo lento)', 'cardio', '🪢', 8.8, 't', 'soga', 2, 0],
+  ['soga_media', 'Soga (ritmo medio)', 'cardio', '🪢', 11.8, 't', 'soga', 2, 0],
+  ['soga_rapida', 'Soga (ritmo rápido)', 'cardio', '🪢', 12.3, 't', 'soga', 3, 0],
+  ['tijera', 'Saltos de tijera', 'cardio', '🤸', 8.0, 'r', 'ninguno', 1, 1.2],
+  ['rodillas_altas', 'Rodillas altas', 'cardio', '🦵', 8.0, 't', 'ninguno', 2, 0],
+  ['escaladores', 'Escaladores (mountain climbers)', 'cardio', '🧗', 8.0, 'r', 'ninguno', 2, 1.2],
+  ['burpees', 'Burpees', 'cardio', '💥', 8.0, 'r', 'ninguno', 3, 4],
+  ['hiit', 'HIIT en casa', 'cardio', '🔥', 8.0, 't', 'ninguno', 3, 0],
+  ['circuito', 'Circuito de entrenamiento', 'cardio', '🔁', 8.0, 't', 'ninguno', 3, 0],
+  ['bici_suave', 'Bicicleta (ritmo suave)', 'cardio', '🚲', 4.0, 't', 'bici', 1, 0],
+  ['bici_media', 'Bicicleta (ritmo medio)', 'cardio', '🚴', 6.8, 't', 'bici', 2, 0],
+  ['bici_fuerte', 'Bicicleta (ritmo fuerte)', 'cardio', '🚴', 10.0, 't', 'bici', 3, 0],
+  ['bici_fija', 'Bicicleta fija', 'cardio', '🚲', 6.8, 't', 'maquina', 2, 0],
+  ['eliptico', 'Elíptico', 'cardio', '🌀', 5.0, 't', 'maquina', 2, 0],
+  ['remo_maquina', 'Remo (máquina)', 'cardio', '🚣', 7.0, 't', 'maquina', 2, 0],
+  ['escaladora', 'Escaladora (stairmaster)', 'cardio', '🪜', 9.0, 't', 'maquina', 3, 0],
+  ['escaleras', 'Subir escaleras', 'cardio', '🏢', 8.8, 't', 'ninguno', 3, 0],
+  ['step', 'Subir y bajar un escalón (step)', 'cardio', '👟', 5.0, 't', 'ninguno', 1, 0],
+
+  // ---- Cuerpo libre
+  ['sentadillas', 'Sentadillas', 'calistenia', '🦵', 5.0, 'r', 'ninguno', 1, 3.5],
+  ['sentadilla_salto', 'Sentadillas con salto', 'calistenia', '🐸', 8.0, 'r', 'ninguno', 3, 3],
+  ['sentadilla_bulgara', 'Sentadilla búlgara', 'calistenia', '🦵', 5.0, 'r', 'ninguno', 3, 4],
+  ['estocadas', 'Estocadas (zancadas)', 'calistenia', '🦿', 4.0, 'r', 'ninguno', 1, 3.5],
+  ['flexiones', 'Flexiones de brazos', 'calistenia', '💪', 4.5, 'r', 'ninguno', 2, 3],
+  ['flexiones_rodillas', 'Flexiones con rodillas apoyadas', 'calistenia', '💪', 3.8, 'r', 'ninguno', 1, 3],
+  ['flexiones_pica', 'Flexiones en pica (pike push-up)', 'calistenia', '🔺', 5.0, 'r', 'ninguno', 3, 3],
+  ['fondos_silla', 'Fondos de tríceps en silla', 'calistenia', '🪑', 4.0, 'r', 'otro', 2, 3],
+  ['dominadas', 'Dominadas', 'calistenia', '🧗', 6.0, 'r', 'barra', 3, 4],
+  ['puentes_gluteos', 'Puentes de glúteos', 'calistenia', '🌉', 3.5, 'r', 'ninguno', 1, 3],
+  ['patada_gluteo', 'Patadas de glúteo (en cuadrupedia)', 'calistenia', '🐴', 3.5, 'r', 'ninguno', 1, 3],
+  ['elevacion_talones', 'Elevaciones de talones', 'calistenia', '🦶', 3.0, 'r', 'ninguno', 1, 2.5],
+  ['sentadilla_pared', 'Sentadilla isométrica en pared', 'calistenia', '🧱', 3.8, 's', 'ninguno', 2, 0],
+  ['salto_cajon', 'Saltos al cajón', 'calistenia', '📦', 8.0, 'r', 'otro', 3, 3],
+
+  // ---- Abdominales y core
+  ['plancha', 'Plancha frontal', 'core', '🛡️', 3.8, 's', 'ninguno', 1, 0],
+  ['plancha_lateral', 'Plancha lateral', 'core', '🛡️', 3.8, 's', 'ninguno', 2, 0],
+  ['hollow', 'Hollow hold (barquito)', 'core', '🌙', 3.8, 's', 'ninguno', 2, 0],
+  ['bicho_muerto', 'Bicho muerto (dead bug)', 'core', '🐛', 3.0, 'r', 'ninguno', 1, 3],
+  ['bird_dog', 'Bird dog (perro de caza)', 'core', '🐕', 3.0, 'r', 'ninguno', 1, 3],
+  ['superman', 'Superman (extensión lumbar)', 'core', '🦸', 3.0, 'r', 'ninguno', 1, 3],
+  ['crunch', 'Abdominales (crunch)', 'core', '🎯', 3.8, 'r', 'ninguno', 1, 2.5],
+  ['elevacion_piernas', 'Elevación de piernas', 'core', '⬆️', 3.8, 'r', 'ninguno', 2, 3],
+  ['bicicleta_abd', 'Abdominales bicicleta', 'core', '🚲', 3.8, 'r', 'ninguno', 2, 2.5],
+  ['russian_twist', 'Giros rusos (russian twist)', 'core', '🌪️', 3.8, 'r', 'ninguno', 2, 2.5],
+  ['rueda_abd', 'Rueda abdominal', 'core', '🛞', 5.0, 'r', 'otro', 3, 4],
+
+  // ---- Pesas y máquinas
+  ['press_banca', 'Press de banca', 'pesas', '🏋️', 5.0, 'r', 'barra', 2, 4],
+  ['sentadilla_barra', 'Sentadilla con barra', 'pesas', '🏋️', 6.0, 'r', 'barra', 3, 4],
+  ['peso_muerto', 'Peso muerto', 'pesas', '🏋️', 6.0, 'r', 'barra', 3, 4],
+  ['peso_muerto_rumano', 'Peso muerto rumano', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 2, 4],
+  ['hip_thrust', 'Hip thrust (empuje de cadera)', 'pesas', '🌉', 5.0, 'r', 'barra', 2, 4],
+  ['sentadilla_goblet', 'Sentadilla goblet', 'pesas', '🏆', 5.0, 'r', 'mancuernas', 1, 4],
+  ['press_militar', 'Press de hombros', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 2, 4],
+  ['remo_mancuerna', 'Remo con mancuerna', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 2, 4],
+  ['curl_biceps', 'Curl de bíceps', 'pesas', '💪', 3.5, 'r', 'mancuernas', 1, 3.5],
+  ['triceps_extension', 'Extensión de tríceps', 'pesas', '💪', 3.5, 'r', 'mancuernas', 1, 3.5],
+  ['elevaciones_laterales', 'Elevaciones laterales', 'pesas', '🏋️', 3.5, 'r', 'mancuernas', 1, 3.5],
+  ['prensa', 'Prensa de piernas', 'pesas', '🦵', 5.0, 'r', 'maquina', 1, 4],
+  ['jalon', 'Jalón al pecho', 'pesas', '🏋️', 5.0, 'r', 'maquina', 1, 4],
+  ['press_pecho_maquina', 'Press de pecho (máquina)', 'pesas', '🏋️', 5.0, 'r', 'maquina', 1, 4],
+  ['kettlebell_swing', 'Swing con pesa rusa', 'pesas', '🔔', 8.0, 'r', 'otro', 3, 2.5],
+  ['paseo_granjero', 'Paseo del granjero', 'pesas', '🧳', 5.0, 't', 'mancuernas', 2, 0],
+  ['remo_banda', 'Remo con banda elástica', 'pesas', '🎗️', 3.5, 'r', 'banda', 1, 3.5],
+
+  // ---- Movilidad y yoga
+  ['tobillos', 'Movilidad de tobillos', 'movilidad', '🦶', 2.3, 't', 'ninguno', 1, 0],
+  ['cadera_movilidad', 'Movilidad de cadera', 'movilidad', '🔄', 2.3, 't', 'ninguno', 1, 0],
+  ['hombros_movilidad', 'Movilidad de hombros', 'movilidad', '🔄', 2.3, 't', 'ninguno', 1, 0],
+  ['gato_vaca', 'Gato-vaca', 'movilidad', '🐈', 2.3, 't', 'ninguno', 1, 0],
+  ['estiramiento', 'Estiramiento general', 'movilidad', '🙆', 2.3, 't', 'ninguno', 1, 0],
+  ['foam_roller', 'Foam roller (automasaje)', 'movilidad', '🪵', 2.0, 't', 'otro', 1, 0],
+  ['yoga_suave', 'Yoga (hatha)', 'movilidad', '🧘', 2.5, 't', 'ninguno', 1, 0],
+  ['yoga_vinyasa', 'Yoga (vinyasa / power)', 'movilidad', '🧘', 4.0, 't', 'ninguno', 2, 0],
+  ['saludo_sol', 'Saludo al sol', 'movilidad', '🌅', 3.0, 't', 'ninguno', 1, 0],
+  ['pilates', 'Pilates', 'movilidad', '🌿', 3.0, 't', 'ninguno', 2, 0],
+  ['tai_chi', 'Tai chi', 'movilidad', '☯️', 3.0, 't', 'ninguno', 1, 0],
+  ['respiracion', 'Respiración y relajación', 'movilidad', '🌬️', 1.3, 't', 'ninguno', 1, 0],
+
+  // ---- Deportes de equipo
+  ['futbol', 'Fútbol (recreativo)', 'equipo', '⚽', 7.0, 't', 'cancha', 2, 0],
+  ['futbol_comp', 'Fútbol (competitivo)', 'equipo', '⚽', 10.0, 't', 'cancha', 3, 0],
+  ['futsal', 'Futsal / fútbol 5', 'equipo', '⚽', 7.0, 't', 'cancha', 2, 0],
+  ['basquet', 'Básquet', 'equipo', '🏀', 6.5, 't', 'cancha', 2, 0],
+  ['voley', 'Vóley (recreativo)', 'equipo', '🏐', 4.0, 't', 'cancha', 1, 0],
+  ['voley_playa', 'Vóley de playa', 'equipo', '🏐', 8.0, 't', 'cancha', 3, 0],
+  ['handball', 'Handball', 'equipo', '🤾', 8.0, 't', 'cancha', 3, 0],
+  ['hockey_cesped', 'Hockey sobre césped', 'equipo', '🏑', 7.8, 't', 'cancha', 3, 0],
+  ['rugby', 'Rugby', 'equipo', '🏉', 8.3, 't', 'cancha', 3, 0],
+  ['beisbol', 'Béisbol / sóftbol', 'equipo', '⚾', 5.0, 't', 'cancha', 1, 0],
+  ['ultimate', 'Ultimate frisbee', 'equipo', '🥏', 8.0, 't', 'cancha', 3, 0],
+
+  // ---- Raqueta
+  ['tenis_single', 'Tenis (singles)', 'raqueta', '🎾', 8.0, 't', 'cancha', 3, 0],
+  ['tenis_dobles', 'Tenis (dobles)', 'raqueta', '🎾', 6.0, 't', 'cancha', 2, 0],
+  ['padel', 'Pádel', 'raqueta', '🎾', 6.0, 't', 'cancha', 2, 0],
+  ['squash', 'Squash', 'raqueta', '🎾', 7.3, 't', 'cancha', 3, 0],
+  ['ping_pong', 'Tenis de mesa (ping pong)', 'raqueta', '🏓', 4.0, 't', 'otro', 1, 0],
+  ['badminton', 'Bádminton', 'raqueta', '🏸', 5.5, 't', 'cancha', 2, 0],
+  ['pickleball', 'Pickleball', 'raqueta', '🏓', 4.8, 't', 'cancha', 1, 0],
+
+  // ---- Combate
+  ['boxeo_bolsa', 'Boxeo (bolsa)', 'combate', '🥊', 5.5, 't', 'otro', 2, 0],
+  ['boxeo_sombra', 'Boxeo de sombra', 'combate', '🥊', 5.5, 't', 'ninguno', 1, 0],
+  ['boxeo_sparring', 'Boxeo (sparring)', 'combate', '🥊', 7.8, 't', 'otro', 3, 0],
+  ['kickboxing', 'Kickboxing', 'combate', '🥋', 10.3, 't', 'otro', 3, 0],
+  ['muay_thai', 'Muay thai', 'combate', '🥋', 10.3, 't', 'otro', 3, 0],
+  ['karate', 'Karate / taekwondo', 'combate', '🥋', 10.3, 't', 'ninguno', 3, 0],
+  ['judo', 'Judo', 'combate', '🥋', 10.3, 't', 'ninguno', 3, 0],
+  ['bjj', 'Jiu-jitsu brasileño', 'combate', '🤼', 10.3, 't', 'ninguno', 3, 0],
+  ['lucha', 'Lucha', 'combate', '🤼', 6.0, 't', 'ninguno', 3, 0],
+  ['artes_marciales_suave', 'Artes marciales (ritmo suave)', 'combate', '🥋', 5.3, 't', 'ninguno', 1, 0],
+
+  // ---- Agua
+  ['nat_suave', 'Natación crol (suave)', 'agua', '🏊', 5.8, 't', 'pileta', 1, 0],
+  ['nat_intensa', 'Natación crol (intensa)', 'agua', '🏊', 9.8, 't', 'pileta', 3, 0],
+  ['nat_pecho', 'Natación pecho', 'agua', '🏊', 10.3, 't', 'pileta', 3, 0],
+  ['nat_espalda', 'Natación espalda', 'agua', '🏊', 4.8, 't', 'pileta', 2, 0],
+  ['nat_mariposa', 'Natación mariposa', 'agua', '🏊', 13.8, 't', 'pileta', 3, 0],
+  ['aquagym', 'Aquagym', 'agua', '💦', 5.5, 't', 'pileta', 1, 0],
+  ['camina_agua', 'Caminata en el agua', 'agua', '🌊', 4.5, 't', 'pileta', 1, 0],
+  ['waterpolo', 'Waterpolo', 'agua', '🤽', 10.0, 't', 'pileta', 3, 0],
+  ['kayak', 'Kayak', 'agua', '🛶', 5.0, 't', 'otro', 2, 0],
+  ['remo_agua', 'Remo (en agua)', 'agua', '🚣', 4.8, 't', 'otro', 2, 0],
+  ['sup', 'Paddle surf (SUP)', 'agua', '🏄', 6.0, 't', 'otro', 2, 0],
+  ['surf', 'Surf', 'agua', '🏄', 3.0, 't', 'otro', 2, 0],
+  ['snorkel', 'Snorkel', 'agua', '🤿', 5.0, 't', 'otro', 1, 0],
+
+  // ---- Aire libre
+  ['senderismo', 'Senderismo', 'aire', '🥾', 6.0, 't', 'ninguno', 2, 0],
+  ['trekking_mochila', 'Trekking con mochila', 'aire', '🎒', 7.0, 't', 'otro', 3, 0],
+  ['trail', 'Trail running', 'aire', '⛰️', 9.0, 't', 'ninguno', 3, 0],
+  ['caminata_nordica', 'Caminata nórdica (con bastones)', 'aire', '🏞️', 4.8, 't', 'otro', 1, 0],
+  ['escalada', 'Escalada deportiva', 'aire', '🧗', 7.5, 't', 'otro', 3, 0],
+  ['mtb', 'Mountain bike', 'aire', '🚵', 8.5, 't', 'bici', 3, 0],
+  ['patin', 'Patinaje en línea', 'aire', '🛼', 7.5, 't', 'otro', 2, 0],
+  ['skate', 'Skate', 'aire', '🛹', 5.0, 't', 'otro', 2, 0],
+  ['golf', 'Golf (caminando)', 'aire', '⛳', 4.3, 't', 'otro', 1, 0],
+  ['equitacion', 'Equitación', 'aire', '🏇', 5.5, 't', 'otro', 2, 0],
+  ['esqui', 'Esquí', 'aire', '⛷️', 5.3, 't', 'otro', 2, 0],
+  ['snowboard', 'Snowboard', 'aire', '🏂', 5.3, 't', 'otro', 2, 0],
+
+  // ---- Baile
+  ['baile_libre', 'Baile libre', 'baile', '💃', 5.0, 't', 'ninguno', 1, 0],
+  ['zumba', 'Zumba', 'baile', '💃', 6.5, 't', 'ninguno', 2, 0],
+  ['salsa', 'Salsa / bachata', 'baile', '🕺', 5.5, 't', 'ninguno', 2, 0],
+  ['folclore', 'Folclore / danzas tradicionales', 'baile', '🎶', 4.5, 't', 'ninguno', 1, 0],
+  ['hiphop', 'Hip hop', 'baile', '🎤', 5.5, 't', 'ninguno', 2, 0],
+  ['aerobics', 'Aeróbicos', 'baile', '🤸', 6.0, 't', 'ninguno', 2, 0],
+  ['step_aerobico', 'Step aeróbico', 'baile', '👟', 7.0, 't', 'otro', 2, 0],
+  ['ballet', 'Ballet', 'baile', '🩰', 5.0, 't', 'ninguno', 2, 0],
+  ['tango', 'Tango', 'baile', '🌹', 3.0, 't', 'ninguno', 1, 0],
+]
+
+export const EJERCICIOS = FILAS.map(([id, nombre, cat, icono, met, medida, equipo, nivel, seg]) => ({
+  id, nombre, cat, icono, met, medida, equipo, nivel, seg,
+}))
