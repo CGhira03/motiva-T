@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { signOut } from 'firebase/auth'
-import { auth } from '../firebase/config'
 import Avatar from '../components/Avatar.jsx'
-import { reducirFoto, descargarAlarma } from '../logic/utilesPerfil'
+import Insignias from '../components/Insignias.jsx'
+import { reducirFoto, descargarAlarma, descargarDatos } from '../logic/utilesPerfil'
+import { resumenSemanas, estadisticas, mejorRacha } from '../logic/progreso'
+import { calcularInsignias } from '../logic/insignias'
 
 const aTxt = (v) => (v == null ? '' : String(v))
 const aNum = (t) => {
@@ -10,19 +11,24 @@ const aNum = (t) => {
   const n = Number(t.replace(',', '.'))
   return Number.isFinite(n) ? n : NaN
 }
+const desdePerfil = (p) => ({
+  nombre: p.nombre || '',
+  edad: aTxt(p.edad),
+  alturaCm: aTxt(p.alturaCm),
+  pesoKg: aTxt(p.pesoKg),
+  horario: p.horario || '',
+  foto: p.foto || '',
+})
 
-export default function Perfil({ perfil, email, onGuardar }) {
-  const [f, setF] = useState({
-    nombre: perfil.nombre || '',
-    edad: aTxt(perfil.edad),
-    alturaCm: aTxt(perfil.alturaCm),
-    pesoKg: aTxt(perfil.pesoKg),
-    horario: perfil.horario || '',
-    foto: perfil.foto || '',
-  })
+const PESTANAS = [['datos', 'Datos'], ['insignias', 'Insignias'], ['config', 'Configuración']]
+
+export default function Perfil({ perfil, registros, email, onGuardar, pestana, onPestana }) {
+  const [f, setF] = useState(desdePerfil(perfil))
   const [msg, setMsg] = useState({ ok: true, texto: '' })
   const [guardando, setGuardando] = useState(false)
   const archivo = useRef(null)
+
+  const sinGuardar = JSON.stringify(desdePerfil(perfil)) !== JSON.stringify(f)
 
   const cambiar = (k, v) => {
     setF((x) => ({ ...x, [k]: v }))
@@ -56,17 +62,19 @@ export default function Perfil({ perfil, email, onGuardar }) {
     const edad = aNum(f.edad)
     const alt = aNum(f.alturaCm)
     const peso = aNum(f.pesoKg)
+    const datos = {
+      nombre: f.nombre.trim().slice(0, 40),
+      edad: edad === null ? null : Math.round(edad),
+      alturaCm: alt === null ? null : Math.round(alt),
+      pesoKg: peso === null ? null : Math.round(peso * 10) / 10,
+      horario: f.horario,
+      foto: f.foto,
+    }
     setGuardando(true)
     try {
-      await onGuardar({
-        nombre: f.nombre.trim().slice(0, 40),
-        edad: edad === null ? null : Math.round(edad),
-        alturaCm: alt === null ? null : Math.round(alt),
-        pesoKg: peso === null ? null : Math.round(peso * 10) / 10,
-        horario: f.horario,
-        foto: f.foto,
-      })
-      setMsg({ ok: true, texto: 'Perfil guardado ✓' })
+      await onGuardar(datos)
+      setF(desdePerfil(datos))
+      setMsg({ ok: true, texto: 'Guardado ✓' })
     } catch (e) {
       setMsg({ ok: false, texto: `No se pudo guardar (${e.code || e.message}).` })
     } finally {
@@ -74,66 +82,123 @@ export default function Perfil({ perfil, email, onGuardar }) {
     }
   }
 
+  function insigniasDe() {
+    const semanas = resumenSemanas(perfil.plan, registros, perfil.inicio)
+    const { hechos, completos } = estadisticas(semanas)
+    const mejor = mejorRacha(perfil.plan, registros, perfil.inicio)
+    return calcularInsignias({ hechos, completos, mejor, semanas })
+  }
+
+  const pieGuardar = (
+    <>
+      {sinGuardar && !msg.texto && <p className="suave chico centrado">Tenés cambios sin guardar.</p>}
+      <p className={msg.ok ? 'aviso' : 'error'} role="status">{msg.texto}</p>
+      <button className="boton" onClick={guardar} disabled={guardando || !sinGuardar}>
+        {guardando ? 'Guardando…' : 'Guardar cambios'}
+      </button>
+    </>
+  )
+
   return (
     <>
       <h2 className="titulo-pantalla">Mi perfil</h2>
 
-      <div className="tarjeta">
-        <div className="perfil-foto">
-          <Avatar foto={f.foto} nombre={f.nombre} tam={96} />
-          <div className="acciones">
-            <button className="chip sel" onClick={() => archivo.current?.click()}>
-              {f.foto ? 'Cambiar foto' : 'Agregar foto'}
-            </button>
-            {f.foto && <button className="chip" onClick={() => cambiar('foto', '')}>Quitar</button>}
-          </div>
-          <input ref={archivo} type="file" accept="image/*" hidden onChange={elegirFoto} />
-          <p className="suave chico" style={{ margin: 0 }}>{email}</p>
-        </div>
-
-        <label>
-          Nombre
-          <input type="text" maxLength={40} value={f.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
-        </label>
-
-        <div className="fila-campos">
-          <label>
-            Edad
-            <input type="text" inputMode="numeric" value={f.edad} onChange={(e) => cambiar('edad', e.target.value)} />
-          </label>
-          <label>
-            Altura (cm)
-            <input type="text" inputMode="numeric" value={f.alturaCm} onChange={(e) => cambiar('alturaCm', e.target.value)} />
-          </label>
-          <label>
-            Peso (kg)
-            <input type="text" inputMode="decimal" value={f.pesoKg} onChange={(e) => cambiar('pesoKg', e.target.value)} />
-          </label>
-        </div>
-        <p className="suave chico">El peso se usa para estimar las calorías de cada ejercicio.</p>
-
-        <label>
-          Horario de entrenamiento
-          <input type="time" value={f.horario} onChange={(e) => cambiar('horario', e.target.value)} />
-        </label>
-        <button
-          className="boton secundario"
-          disabled={!f.horario}
-          onClick={() => descargarAlarma(f.horario, perfil.plan)}
-        >
-          Agregar alarma al calendario del celular
-        </button>
-        <p className="suave chico">
-          Descarga un evento repetido, con aviso, para los días en que tenés ejercicios. Al abrirlo, tu calendario lo agrega.
-        </p>
-
-        <p className={msg.ok ? 'aviso' : 'error'} role="status">{msg.texto}</p>
-        <button className="boton" onClick={guardar} disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Guardar perfil'}
-        </button>
+      <div className="pestanas" role="tablist">
+        {PESTANAS.map(([id, nombre]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={pestana === id}
+            className={`pestana ${pestana === id ? 'activa' : ''}`}
+            onClick={() => onPestana(id)}
+          >
+            {nombre}
+          </button>
+        ))}
       </div>
 
-      <button className="boton-link" onClick={() => signOut(auth)}>Cerrar sesión</button>
+      {pestana === 'datos' && (
+        <div className="tarjeta" role="tabpanel" style={{ marginTop: 0 }}>
+          <div className="perfil-foto">
+            <Avatar foto={f.foto} nombre={f.nombre} tam={96} />
+            <div className="acciones">
+              <button className="chip sel" onClick={() => archivo.current?.click()}>
+                {f.foto ? 'Cambiar foto' : 'Agregar foto'}
+              </button>
+              {f.foto && <button className="chip" onClick={() => cambiar('foto', '')}>Quitar</button>}
+            </div>
+            <input ref={archivo} type="file" accept="image/*" hidden onChange={elegirFoto} />
+            <p className="suave chico" style={{ margin: 0 }}>{email}</p>
+          </div>
+
+          <label>
+            Nombre
+            <input type="text" maxLength={40} value={f.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
+          </label>
+
+          <div className="fila-campos">
+            <label>
+              Edad
+              <input type="text" inputMode="numeric" value={f.edad} onChange={(e) => cambiar('edad', e.target.value)} />
+            </label>
+            <label>
+              Altura (cm)
+              <input type="text" inputMode="numeric" value={f.alturaCm} onChange={(e) => cambiar('alturaCm', e.target.value)} />
+            </label>
+            <label>
+              Peso (kg)
+              <input type="text" inputMode="decimal" value={f.pesoKg} onChange={(e) => cambiar('pesoKg', e.target.value)} />
+            </label>
+          </div>
+          <p className="suave chico">El peso se usa para estimar las calorías de cada ejercicio.</p>
+          {pieGuardar}
+        </div>
+      )}
+
+      {pestana === 'insignias' && (
+        <div role="tabpanel">
+          <Insignias lista={insigniasDe()} />
+        </div>
+      )}
+
+      {pestana === 'config' && (
+        <div role="tabpanel">
+          <div className="tarjeta" style={{ marginTop: 0 }}>
+            <h3>Recordatorio de entrenamiento</h3>
+            <label>
+              Horario
+              <input type="time" value={f.horario} onChange={(e) => cambiar('horario', e.target.value)} />
+            </label>
+            <button
+              className="boton secundario"
+              disabled={!f.horario}
+              onClick={() => descargarAlarma(f.horario, perfil.plan)}
+            >
+              Agregar alarma al calendario del celular
+            </button>
+            <p className="suave chico">
+              Descarga un evento repetido, con aviso, para los días en que tenés ejercicios. Al abrirlo, tu calendario lo agrega.
+            </p>
+            {pieGuardar}
+          </div>
+
+          <div className="tarjeta">
+            <h3>Tus datos</h3>
+            <p className="suave chico">Descargá una copia de tu plan y de todo lo que registraste (sin la foto).</p>
+            <button className="boton secundario" onClick={() => descargarDatos(perfil, registros)}>
+              Exportar mis datos
+            </button>
+          </div>
+
+          <div className="tarjeta">
+            <h3>Sobre las calorías</h3>
+            <p className="suave chico" style={{ margin: 0 }}>
+              Son estimaciones: se calculan con el peso que cargaste y valores promedio de cada actividad. Sirven para comparar y ver tu progreso, no como medición exacta.
+            </p>
+          </div>
+
+        </div>
+      )}
     </>
   )
 }

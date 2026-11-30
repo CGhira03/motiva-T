@@ -4,9 +4,7 @@ import {
   racha, mejorRacha, resumenSemanas, estadisticas, resumenDia, formatoMin,
 } from '../logic/progreso'
 import { proximoHito } from '../logic/mensajes'
-import { calcularInsignias } from '../logic/insignias'
 import { PESO_DEFAULT } from '../logic/catalogo'
-import Insignias from '../components/Insignias.jsx'
 
 function claseDia(d) {
   if (d.futuro) return 'futuro'
@@ -25,11 +23,10 @@ export default function Progreso({ perfil, registros }) {
   const [ver, setVer] = useState(semanaActual)
 
   const semanas = resumenSemanas(plan, registros, inicio)
-  const { hechos, completos } = estadisticas(semanas)
+  const { completos } = estadisticas(semanas)
   const actual = racha(plan, registros, inicio)
   const mejor = mejorRacha(plan, registros, inicio)
   const hito = proximoHito(actual)
-  const insignias = calcularInsignias({ hechos, completos, mejor, semanas })
 
   // Resumen de cada día (ejercicios, tiempo y calorías)
   const resumenes = semanas.map((s) => s.dias.map((d) => resumenDia(d.fecha, plan, registros, kg, inicio)))
@@ -139,8 +136,6 @@ export default function Progreso({ perfil, registros }) {
           )}
         </div>
       </div>
-
-      <Insignias lista={insignias} />
 
       <div className="tarjeta">
         <h3>Próxima meta</h3>

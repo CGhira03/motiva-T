@@ -224,3 +224,51 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var
 .fd-dato b { display: block; font: 600 15px var(--titulo); }
 .fd-desc { grid-column: 2 / -1; font-size: 13px; }
 .fd-barra { position: absolute; left: 0; bottom: 4px; height: 3px; border-radius: 2px; background: var(--acento); }
+
+/* ===== Agregar al final de src/index.css ===== */
+.pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+.pestana { padding: 10px 4px; border: 1.5px solid var(--borde); border-radius: 12px; background: var(--capa); color: var(--suave); font: 600 13px system-ui; cursor: pointer; }
+.pestana.activa { background: var(--acento); border-color: var(--acento); color: #fff; }
+.pestana:focus-visible { outline: 3px solid var(--acento-claro); outline-offset: 2px; }
+
+.sel-item { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; background: var(--capa); border: 1.5px solid var(--borde); border-radius: 14px; cursor: pointer; font-weight: 400; font-size: 16px; }
+.sel-item.hecho { opacity: 0.7; }
+.ej-item .ej-datos { flex: 1; }
+
+.reloj-ej { margin-bottom: 4px; font: 600 16px var(--titulo); color: var(--acento-claro); }
+.avance { height: 6px; margin: 14px 0 10px; border-radius: 3px; background: var(--capa2); overflow: hidden; }
+.avance i { display: block; height: 100%; background: var(--acento-claro); transition: width 0.3s; }
+.fila-botones { display: flex; gap: 10px; margin-top: 10px; }
+.fila-botones .boton { flex: 1; }
+
+/* ===== Agregar al final de src/index.css ===== */
+/* (las pestañas usan los estilos .pestanas y .pestana que agregaste con el timer) */
+
+.barra-fina { height: 6px; border-radius: 3px; background: var(--capa2); overflow: hidden; }
+.barra-fina i { display: block; height: 100%; background: var(--acento-claro); transition: width 0.3s; }
+
+.logros-resumen { margin-top: 0; display: grid; gap: 10px; }
+.logros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+.logro { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px; text-align: center; background: var(--capa); border: 1px solid var(--borde); border-radius: 18px; }
+.logro .medalla { font-size: 40px; line-height: 1.1; filter: grayscale(1); opacity: 0.45; }
+.logro b { font: 600 15px var(--titulo); }
+.logro small { color: var(--suave); font-size: 12px; line-height: 1.3; }
+.logro .barra-fina { width: 100%; margin-top: 6px; }
+.logro-num { font-weight: 600; }
+.logro.ganada { background: rgba(255, 200, 61, 0.12); border-color: var(--oro); }
+.logro.ganada .medalla { filter: none; opacity: 1; }
+.logro.ganada small { color: var(--tinta); }
+
+/* ===== Agregar al final de src/index.css ===== */
+.menu-usuario { position: relative; }
+.menu-lista { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 250px; padding: 6px; background: var(--capa); border: 1px solid var(--borde); border-radius: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+.menu-cab { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 6px; border-bottom: 1px solid var(--borde); }
+.menu-cab > div { min-width: 0; }
+.menu-cab b { display: block; font: 600 15px var(--titulo); }
+.menu-cab small { display: block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave); font-size: 12px; }
+.menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 10px; border: 0; border-radius: 10px; background: none; color: var(--tinta); font: 500 15px system-ui; text-align: left; cursor: pointer; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--capa2); }
+.menu-item:focus-visible { outline: 2px solid var(--acento-claro); outline-offset: -2px; }
+.menu-item.activo { color: var(--acento-claro); }
+.menu-item.salir { color: var(--error); }
+.menu-sep { height: 1px; margin: 6px 0; background: var(--borde); }

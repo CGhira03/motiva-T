@@ -11,13 +11,14 @@ import Temporizador from './pages/Temporizador.jsx'
 import Perfil from './pages/Perfil.jsx'
 import BarraNav from './components/BarraNav.jsx'
 import Logo from './components/Logo.jsx'
-import Avatar from './components/Avatar.jsx'
+import MenuUsuario from './components/MenuUsuario.jsx'
 
 export default function App() {
   const user = useAuth()
   const [perfil, setPerfil] = useState(null)
   const [registros, setRegistros] = useState({})
   const [pantalla, setPantalla] = useState('hoy')
+  const [pestanaPerfil, setPestanaPerfil] = useState('datos')
   const [error, setError] = useState('')
   const [, setDia] = useState(ymd(hoy()))
 
@@ -36,6 +37,7 @@ export default function App() {
       setPerfil(null)
       setRegistros({})
       setPantalla('hoy')
+      setPestanaPerfil('datos')
       return
     }
     let activo = true
@@ -64,6 +66,11 @@ export default function App() {
     })()
     return () => { activo = false }
   }, [user])
+
+  function irAPerfil(pestana = 'datos') {
+    setPestanaPerfil(pestana)
+    setPantalla('perfil')
+  }
 
   async function cambiar(fecha, hechos) {
     const anterior = registros[fecha] || []
@@ -98,9 +105,13 @@ export default function App() {
       <main className="con-nav">
         <div className="barra">
           <Logo />
-          <button className="avatar-btn" onClick={() => setPantalla('perfil')} aria-label="Mi perfil">
-            <Avatar foto={perfil.foto} nombre={perfil.nombre || user.email} />
-          </button>
+          <MenuUsuario
+            foto={perfil.foto}
+            nombre={perfil.nombre}
+            email={user.email}
+            actual={pantalla === 'perfil' ? pestanaPerfil : null}
+            onIr={irAPerfil}
+          />
         </div>
         {error && <p className="error">{error}</p>}
         {pantalla === 'hoy' && (
@@ -108,10 +119,12 @@ export default function App() {
         )}
         {pantalla === 'progreso' && <Progreso perfil={perfil} registros={registros} />}
         {pantalla === 'rutinas' && (
-          <Rutinas perfil={perfil} onGuardarPlan={cambiarPlan} onIrAPerfil={() => setPantalla('perfil')} />
+          <Rutinas perfil={perfil} onGuardarPlan={cambiarPlan} onIrAPerfil={() => irAPerfil('datos')} />
         )}
-        {pantalla === 'timer' && <Temporizador />}
-        {pantalla === 'perfil' && <Perfil perfil={perfil} email={user.email} onGuardar={cambiarPerfil} />}
+        <div hidden={pantalla !== 'timer'}>
+          <Temporizador perfil={perfil} registros={registros} onCambiar={cambiar} />
+        </div>
+        {pantalla === 'perfil' && <Perfil perfil={perfil} registros={registros} email={user.email} onGuardar={cambiarPerfil} pestana={pestanaPerfil} onPestana={setPestanaPerfil} />}
       </main>
       <BarraNav actual={pantalla} onCambiar={setPantalla} />
     </>

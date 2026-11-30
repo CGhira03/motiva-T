@@ -48,3 +48,16 @@ export function descargarAlarma(hora, plan) {
   a.remove()
   URL.revokeObjectURL(a.href)
 }
+
+// Descarga una copia de tus datos (sin la foto) en un archivo JSON
+export function descargarDatos(perfil, registros) {
+  const { foto, ...resto } = perfil
+  const contenido = JSON.stringify({ exportado: new Date().toISOString(), perfil: resto, registros }, null, 2)
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }))
+  a.download = 'motiva-t-datos.json'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(a.href)
+}

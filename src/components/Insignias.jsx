@@ -1,17 +1,34 @@
 export default function Insignias({ lista }) {
   const ganadas = lista.filter((i) => i.ganada).length
   return (
-    <div className="tarjeta">
-      <h3>Insignias ({ganadas} de {lista.length})</h3>
-      <div className="insignias">
+    <>
+      <div className="tarjeta logros-resumen">
+        <div>
+          <b>{ganadas} de {lista.length}</b>
+          <span className="suave"> insignias conseguidas</span>
+        </div>
+        <div className="barra-fina" aria-hidden="true">
+          <i style={{ width: `${(ganadas / lista.length) * 100}%` }} />
+        </div>
+      </div>
+
+      <div className="logros">
         {lista.map((i) => (
-          <div key={i.id} className={`insignia ${i.ganada ? 'ganada' : ''}`}>
-            <span className="medalla" aria-hidden="true">{i.ganada ? '★' : '○'}</span>
+          <div key={i.id} className={`logro ${i.ganada ? 'ganada' : ''}`}>
+            <span className="medalla" aria-hidden="true">{i.icono}</span>
             <b>{i.nombre}</b>
-            <small>{i.ganada ? 'Conseguida' : i.detalle}</small>
+            <small>{i.ganada ? '¡Conseguida!' : i.detalle}</small>
+            {!i.ganada && (
+              <>
+                <div className="barra-fina" aria-hidden="true">
+                  <i style={{ width: `${(Math.min(i.valor, i.meta) / i.meta) * 100}%` }} />
+                </div>
+                {i.meta > 1 && <small className="logro-num">{Math.min(i.valor, i.meta)} / {i.meta}</small>}
+              </>
+            )}
           </div>
         ))}
       </div>
-    </div>
+    </>
   )
 }
