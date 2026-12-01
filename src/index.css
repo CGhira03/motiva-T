@@ -272,3 +272,77 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var
 .menu-item.activo { color: var(--acento-claro); }
 .menu-item.salir { color: var(--error); }
 .menu-sep { height: 1px; margin: 6px 0; background: var(--borde); }
+
+/* ===== Agregar al final de src/index.css ===== */
+
+/* Íconos */
+.icono { display: block; flex: none; }
+.emoji { display: inline-block; line-height: 1; }
+.icono-bloque, .ej-icono { display: grid; place-items: center; flex: none; color: var(--acento-claro); }
+.ej-cab { color: var(--acento-claro); }
+.ej-cab b { color: var(--tinta); }
+.cats .chip { display: inline-flex; align-items: center; gap: 6px; }
+.reloj-ej { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.logro .medalla { display: grid; place-items: center; color: var(--suave); opacity: 0.45; filter: none; }
+.logro.ganada .medalla { color: var(--oro); opacity: 1; }
+
+/* Racha con llama animada */
+.barra-der { display: flex; align-items: center; gap: 10px; }
+.racha { display: flex; align-items: center; gap: 4px; padding: 3px 12px 3px 6px; border: 1.5px solid var(--borde); border-radius: 999px; background: var(--capa); color: var(--suave); font: 700 15px var(--titulo); cursor: pointer; }
+.racha.on { color: #ffd766; border-color: rgba(255, 122, 61, 0.55); background: rgba(255, 122, 61, 0.12); }
+.racha:focus-visible { outline: 3px solid var(--acento-claro); outline-offset: 2px; }
+.racha-lin { display: flex; align-items: center; gap: 6px; color: var(--suave); }
+.racha-lin.on { color: #ffd766; }
+
+.llama { overflow: visible; }
+.llama .ext { fill: #ff7a3d; transform-box: fill-box; transform-origin: 50% 100%; animation: llama-ext 1.4s ease-in-out infinite; }
+.llama .int { fill: #ffd766; transform-box: fill-box; transform-origin: 50% 100%; animation: llama-int 0.9s ease-in-out infinite; }
+.racha.on .llama { filter: drop-shadow(0 0 5px rgba(255, 122, 61, 0.55)); }
+.llama.apagada .ext { fill: var(--borde); animation: none; }
+.llama.apagada .int { fill: var(--capa2); animation: none; }
+
+@keyframes llama-ext {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.96, 1.06) skewX(-3deg); }
+  50% { transform: scale(1.04, 0.97) skewX(2deg); }
+  75% { transform: scale(0.98, 1.04) skewX(-1.5deg); }
+}
+@keyframes llama-int {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.86, 1.14); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .llama .ext, .llama .int { animation: none; }
+}
+
+/* ===== Agregar al final de src/index.css ===== */
+
+/* Ejercicios con tramos y descanso */
+.ej-cab .kcal-estim { margin-left: auto; padding-bottom: 0; }
+.ej-fila select { margin: 4px 0 8px; }
+
+/* Preguntas */
+.encuesta-prog { padding: 8px 16px 0; }
+.encuesta-cuerpo { flex: 1; overflow-y: auto; padding: 8px 16px 32px; }
+.encuesta-titulo { margin: 12px 0 14px; font-size: 22px; line-height: 1.25; }
+.opcion { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 14px; margin-bottom: 10px; text-align: left; background: var(--capa); border: 1.5px solid var(--borde); border-radius: 14px; color: inherit; font: inherit; cursor: pointer; }
+.opcion b { font: 600 16px var(--titulo); }
+.opcion small { color: var(--suave); font-size: 13px; }
+.opcion.sel { border-color: var(--acento-claro); background: rgba(155, 79, 209, 0.18); }
+.opcion:focus-visible { outline: 3px solid var(--acento-claro); outline-offset: 2px; }
+.opciones-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.opciones-fila .opcion { align-items: center; margin: 0; padding: 18px 6px; text-align: center; }
+.opciones-fila .opcion b { font-size: 24px; }
+
+/* Resultados */
+.aviso-caja { margin: 0 0 10px; padding: 10px 12px; border: 1px solid rgba(255, 200, 61, 0.4); border-radius: 12px; background: rgba(255, 200, 61, 0.1); font-size: 13px; line-height: 1.4; }
+.rutina-op { margin-top: 12px; }
+.rutina-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.rutina-cab h3 { margin: 0; }
+.etiqueta-rec { padding: 3px 10px; border-radius: 999px; background: var(--acento); color: #fff; font: 600 12px system-ui; }
+.chips-info { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chips-info span { padding: 4px 10px; border-radius: 999px; background: var(--capa2); color: var(--suave); font-size: 12px; }
+.rutina-detalle { margin: 4px 0 12px; }
+.rutina-dia { margin-bottom: 10px; }
+.rutina-dia ul { margin: 4px 0 0; padding-left: 18px; color: var(--suave); font-size: 13px; line-height: 1.5; }
+.rutina-op .boton { margin-top: 6px; }

@@ -60,6 +60,8 @@ const FILAS = [
   ['estocadas', 'Estocadas (zancadas)', 'calistenia', '🦿', 4.0, 'r', 'ninguno', 1, 3.5],
   ['flexiones', 'Flexiones de brazos', 'calistenia', '💪', 4.5, 'r', 'ninguno', 2, 3],
   ['flexiones_rodillas', 'Flexiones con rodillas apoyadas', 'calistenia', '💪', 3.8, 'r', 'ninguno', 1, 3],
+  ['flexiones_inclinadas', 'Flexiones inclinadas (manos en un banco)', 'calistenia', '💪', 4.0, 'r', 'ninguno', 1, 3],
+  ['remo_invertido', 'Remo invertido (bajo una mesa firme)', 'calistenia', '🧗', 4.5, 'r', 'ninguno', 1, 3.5],
   ['flexiones_pica', 'Flexiones en pica (pike push-up)', 'calistenia', '🔺', 5.0, 'r', 'ninguno', 3, 3],
   ['fondos_silla', 'Fondos de tríceps en silla', 'calistenia', '🪑', 4.0, 'r', 'otro', 2, 3],
   ['dominadas', 'Dominadas', 'calistenia', '🧗', 6.0, 'r', 'barra', 3, 4],
@@ -84,6 +86,7 @@ const FILAS = [
 
   // ---- Pesas y máquinas
   ['press_banca', 'Press de banca', 'pesas', '🏋️', 5.0, 'r', 'barra', 2, 4],
+  ['press_mancuernas', 'Press de pecho con mancuernas', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 1, 4],
   ['sentadilla_barra', 'Sentadilla con barra', 'pesas', '🏋️', 6.0, 'r', 'barra', 3, 4],
   ['peso_muerto', 'Peso muerto', 'pesas', '🏋️', 6.0, 'r', 'barra', 3, 4],
   ['peso_muerto_rumano', 'Peso muerto rumano', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 2, 4],

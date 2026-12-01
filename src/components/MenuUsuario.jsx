@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { signOut } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import Avatar from './Avatar.jsx'
+import { Icono } from './Icono.jsx'
 
 const OPCIONES = [
-  ['datos', '👤', 'Mis datos'],
-  ['insignias', '🏅', 'Mis insignias'],
-  ['config', '⚙️', 'Configuración'],
+  ['datos', 'usuario', 'Mis datos'],
+  ['insignias', 'medalla', 'Mis insignias'],
+  ['config', 'engranaje', 'Configuración'],
 ]
 
 export default function MenuUsuario({ foto, nombre, email, actual, onIr }) {
@@ -68,7 +69,7 @@ export default function MenuUsuario({ foto, nombre, email, actual, onIr }) {
               aria-current={actual === id ? 'page' : undefined}
               onClick={() => elegir(id)}
             >
-              <span aria-hidden="true">{icono}</span>
+              <Icono n={icono} tam={20} />
               {texto}
             </button>
           ))}
@@ -80,7 +81,7 @@ export default function MenuUsuario({ foto, nombre, email, actual, onIr }) {
             className="menu-item salir"
             onClick={() => { setAbierto(false); signOut(auth) }}
           >
-            <span aria-hidden="true">🚪</span>
+            <Icono n="salir" tam={20} />
             Cerrar sesión
           </button>
         </div>

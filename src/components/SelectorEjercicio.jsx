@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CATEGORIAS, EJERCICIOS } from '../data/ejercicios'
 import { bloqueNuevo, caloriasBloque, textoDeBloque } from '../logic/catalogo'
+import { IconoCategoria, IconoEjercicio } from './Icono.jsx'
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -33,7 +34,7 @@ export default function SelectorEjercicio({ kg, onElegir, onCerrar }) {
         </button>
         {CATEGORIAS.map((c) => (
           <button key={c.id} className={`chip ${cat === c.id ? 'sel' : ''}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-            {c.icono} {c.nombre}
+            <IconoCategoria c={c} tam={16} /> {c.nombre}
           </button>
         ))}
       </div>
@@ -43,7 +44,7 @@ export default function SelectorEjercicio({ kg, onElegir, onCerrar }) {
           const b = bloqueNuevo(e)
           return (
             <button key={e.id} className="ej-item" onClick={() => onElegir(e)}>
-              <span className="ej-icono" aria-hidden="true">{e.icono}</span>
+              <span className="ej-icono" aria-hidden="true"><IconoEjercicio e={e} tam={26} /></span>
               <span className="ej-datos">
                 <b>{e.nombre}</b>
                 <small>{textoDeBloque(b)} · ~{caloriasBloque(b, kg)} kcal</small>
@@ -52,7 +53,7 @@ export default function SelectorEjercicio({ kg, onElegir, onCerrar }) {
           )
         })}
         {lista.length === 0 && (
-          <p className="suave centrado">No encontramos nada. Probá con otra palabra o usá un texto libre.</p>
+          <p className="suave centrado">No encontramos nada. Probá con otra palabra.</p>
         )}
       </div>
     </div>

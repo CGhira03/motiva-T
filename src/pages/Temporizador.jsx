@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SelectorEjercicio from '../components/SelectorEjercicio.jsx'
+import { IconoEjercicio } from '../components/Icono.jsx'
+import CamposBloque from '../components/CamposBloque.jsx'
 import { hoy, ymd, numeroSemana, diaSemana } from '../logic/fechas'
 import { PESO_DEFAULT, porId, esLibre, bloqueNuevo, limpiarBloque, textoDeBloque } from '../logic/catalogo'
 import { pasosDeRutina, pasosManual, duracionSeg } from '../logic/pasos'
@@ -7,29 +9,6 @@ import { formatoMin } from '../logic/progreso'
 
 const fmt = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s))
 const minutosDe = (pasos) => formatoMin(Math.max(1, Math.round(duracionSeg(pasos) / 60)))
-
-function CamposBloque({ b, onCambiar }) {
-  const e = porId[b.ej]
-  const campo = (clave, etiqueta) => (
-    <label className="num">
-      {etiqueta}
-      <input
-        type="number"
-        inputMode="numeric"
-        min="1"
-        value={b[clave] ?? ''}
-        onChange={(ev) => onCambiar({ ...b, [clave]: Number(ev.target.value) })}
-      />
-    </label>
-  )
-  return (
-    <div className="ej-campos">
-      {e.medida === 't' && campo('min', 'Minutos')}
-      {e.medida === 's' && <>{campo('series', 'Series')}{campo('seg', 'Segundos')}</>}
-      {e.medida === 'r' && <>{campo('series', 'Series')}{campo('reps', 'Repeticiones')}</>}
-    </div>
-  )
-}
 
 export default function Temporizador({ perfil, registros, onCambiar }) {
   const [modo, setModo] = useState('rutina') // rutina | ejercicio | manual
@@ -209,7 +188,12 @@ export default function Temporizador({ perfil, registros, onCambiar }) {
         <h2 className="titulo-pantalla">Temporizador</h2>
         <div className={`tarjeta reloj ${p.tipo === 'descanso' ? 'descanso' : 'trabajo'}`} role="timer" aria-live="off">
           <div className="reloj-ej">
-            {p.ej ? `${p.ej.icono} ${p.ej.nombre} · ${p.ej.n} de ${p.ej.de}` : p.entre ? 'Entre ejercicios' : 'Intervalos'}
+            {p.ej ? (
+              <>
+                <IconoEjercicio e={porId[p.ej.id]} tam={20} />
+                {p.ej.nombre} · {p.ej.n} de {p.ej.de}
+              </>
+            ) : p.entre ? 'Entre ejercicios' : 'Intervalos'}
           </div>
           <div className="reloj-fase">{p.titulo}</div>
           <div className="reloj-num">{esReps ? p.reps : fmt(resta)}</div>
@@ -281,7 +265,7 @@ export default function Temporizador({ perfil, registros, onCambiar }) {
               return (
                 <label key={idx} className={`sel-item ${hecho ? 'hecho' : ''}`}>
                   <input type="checkbox" checked={marcado} onChange={() => setOverride({ ...override, [idx]: !marcado })} />
-                  <span className="ej-icono" aria-hidden="true">{e.icono}</span>
+                  <span className="ej-icono" aria-hidden="true"><IconoEjercicio e={e} tam={26} /></span>
                   <span className="ej-datos">
                     <b>{e.nombre}</b>
                     <small>{textoDeBloque(b, semana)}{hecho ? ' · ✓ hecho' : ''}</small>
@@ -311,7 +295,7 @@ export default function Temporizador({ perfil, registros, onCambiar }) {
             const hecho = hechosHoy.includes(idx)
             return (
               <button key={idx} className="ej-item" onClick={() => iniciar(pasosDeRutina([{ b, idx }], semana))}>
-                <span className="ej-icono" aria-hidden="true">{e.icono}</span>
+                <span className="ej-icono" aria-hidden="true"><IconoEjercicio e={e} tam={26} /></span>
                 <span className="ej-datos">
                   <b>{e.nombre}</b>
                   <small>{textoDeBloque(b, semana)}{hecho ? ' · ✓ hecho' : ''}</small>
@@ -327,7 +311,7 @@ export default function Temporizador({ perfil, registros, onCambiar }) {
           {extra && bExtra && (
             <div className="tarjeta">
               <div className="ej-cab">
-                <span aria-hidden="true">{porId[extra.ej].icono}</span>
+                <IconoEjercicio e={porId[extra.ej]} tam={22} />
                 <b>{porId[extra.ej].nombre}</b>
               </div>
               <CamposBloque b={extra} onCambiar={setExtra} />

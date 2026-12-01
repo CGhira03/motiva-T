@@ -7,17 +7,28 @@ export const porId = Object.fromEntries(EJERCICIOS.map((e) => [e.id, e]))
 export const esLibre = (b) => typeof b === 'string'
 export const admiteProgresion = (e) => e?.id === 'trote_suave'
 
-// Trote progresivo: minutos de trote y esquema según la semana del plan
+// Carrera y caminata: se pueden alternar tramos de trote y de caminata a gusto
+const INTERVALABLES = [
+  'trote_suave', 'correr_medio', 'correr_rapido', 'trail',
+  'caminar_suave', 'caminar_rapido', 'caminar_cuesta',
+]
+export const admiteIntervalos = (e) => INTERVALABLES.includes(e?.id)
+export const esCaminata = (e) => !!e?.id?.startsWith('caminar_')
+export const INTERVALOS_DEFAULT = { trote: 4, camina: 2, vueltas: 5 }
+
+// Trote progresivo: minutos de trote y de caminata en total, según la semana del plan
 const FASES_TROTE = [
-  { min: 20, texto: '4 min trote / 2 min caminata x 5' },
-  { min: 24, texto: '7 min trote / 2 min caminata x 3 + 3 min trote' },
-  { min: 24, texto: '12 min trote / 2 min caminata / 12 min trote' },
-  { min: 30, texto: '30 min trote continuo' },
+  { min: 20, camina: 10, texto: '4 min trote / 2 min caminata x 5' },
+  { min: 24, camina: 6, texto: '7 min trote / 2 min caminata x 3 + 3 min trote' },
+  { min: 24, camina: 2, texto: '12 min trote / 2 min caminata / 12 min trote' },
+  { min: 30, camina: 0, texto: '30 min trote continuo' },
 ]
 export const faseTrote = (semana = 1) =>
   FASES_TROTE[Math.min(3, Math.ceil(Math.max(1, semana) / 2) - 1)]
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, Math.round(Number(n) || min)))
+const limite = (n, min, max) => Math.min(max, Math.max(min, Math.round(Number(n)) || 0))
+const conDescanso = (b, base) => (b.descanso > 0 ? { ...base, descanso: clamp(b.descanso, 10, 300) } : base)
 
 export function bloqueNuevo(e) {
   if (e.medida === 't') return { ej: e.id, min: 20 }
@@ -31,41 +42,74 @@ export function limpiarBloque(b) {
   const e = porId[b?.ej]
   if (!e) return ''
   if (e.medida === 't') {
-    const base = { ej: e.id, min: clamp(b.min, 1, 300) }
-    return admiteProgresion(e) && b.prog ? { ...base, prog: true } : base
+    const min = clamp(b.min, 1, 300)
+    if (admiteProgresion(e) && b.prog) return { ej: e.id, min, prog: true }
+    if (admiteIntervalos(e) && b.intervalos) {
+      let trote = limite(b.intervalos.trote, 0, 90)
+      const camina = limite(b.intervalos.camina, 0, 90)
+      if (trote + camina === 0) trote = 1
+      return { ej: e.id, min, intervalos: { trote, camina, vueltas: clamp(b.intervalos.vueltas, 1, 30) } }
+    }
+    return { ej: e.id, min }
   }
-  if (e.medida === 's') return { ej: e.id, series: clamp(b.series, 1, 10), seg: clamp(b.seg, 5, 600) }
-  return { ej: e.id, series: clamp(b.series, 1, 10), reps: clamp(b.reps, 1, 500) }
+  if (e.medida === 's') return conDescanso(b, { ej: e.id, series: clamp(b.series, 1, 10), seg: clamp(b.seg, 5, 600) })
+  return conDescanso(b, { ej: e.id, series: clamp(b.series, 1, 10), reps: clamp(b.reps, 1, 500) })
 }
 
-// Segundos de trabajo de un bloque (sin contar descansos entre series)
+// Minutos totales de trote y de caminata de un bloque por tramos (progresivo o a gusto)
+export function tramos(b, semana = 1) {
+  const e = porId[b?.ej]
+  if (!e || e.medida !== 't') return null
+  if (admiteProgresion(e) && b.prog) {
+    const f = faseTrote(semana)
+    return { trote: f.min, camina: f.camina }
+  }
+  if (admiteIntervalos(e) && b.intervalos) {
+    const { trote, camina, vueltas } = b.intervalos
+    return { trote: trote * vueltas, camina: camina * vueltas }
+  }
+  return null
+}
+
+// Segundos de actividad de un bloque (sin contar descansos entre series)
 export function segundosDeBloque(b, semana = 1) {
   const e = porId[b?.ej]
   if (!e) return 0
   if (e.medida === 't') {
-    const min = admiteProgresion(e) && b.prog ? faseTrote(semana).min : b.min || 0
-    return min * 60
+    const t = tramos(b, semana)
+    return t ? (t.trote + t.camina) * 60 : (b.min || 0) * 60
   }
   if (e.medida === 's') return (b.series || 0) * (b.seg || 0)
   return (b.series || 0) * (b.reps || 0) * e.seg
 }
 
-// Calorías estimadas = MET x kg x horas
+// Calorías estimadas = MET x kg x horas (el trote y la caminata usan cada uno su MET)
 export function caloriasBloque(b, kg = PESO_DEFAULT, semana = 1) {
   const e = porId[b?.ej]
-  return e ? Math.round((e.met * kg * segundosDeBloque(b, semana)) / 3600) : 0
+  if (!e) return 0
+  const t = tramos(b, semana)
+  if (t) {
+    const metTrote = esCaminata(e) ? porId.trote_suave.met : e.met
+    const metCamina = esCaminata(e) ? e.met : porId.caminar_rapido.met
+    return Math.round((kg * (metTrote * t.trote + metCamina * t.camina)) / 60)
+  }
+  return Math.round((e.met * kg * segundosDeBloque(b, semana)) / 3600)
 }
+
+const textoIntervalos = ({ trote, camina, vueltas }) =>
+  `${[trote > 0 && `${trote} min trote`, camina > 0 && `${camina} min caminata`].filter(Boolean).join(' / ')} x ${vueltas}`
 
 export function textoDeBloque(b, semana = 1) {
   if (esLibre(b)) return textoBloque(b, semana)
   const e = porId[b?.ej]
   if (!e) return 'Ejercicio no disponible'
-  if (e.medida === 't' && admiteProgresion(e) && b.prog) return `${e.nombre} · ${faseTrote(semana).texto}`
-  const detalle =
-    e.medida === 't' ? `${b.min} min`
-    : e.medida === 's' ? `${b.series} x ${b.seg} seg`
-    : `${b.series} x ${b.reps}`
-  return `${e.nombre} · ${detalle}`
+  if (e.medida === 't') {
+    if (admiteProgresion(e) && b.prog) return `${e.nombre} · ${faseTrote(semana).texto}`
+    if (admiteIntervalos(e) && b.intervalos) return `${e.nombre} · ${textoIntervalos(b.intervalos)}`
+    return `${e.nombre} · ${b.min} min`
+  }
+  const detalle = e.medida === 's' ? `${b.series} x ${b.seg} seg` : `${b.series} x ${b.reps}`
+  return `${e.nombre} · ${detalle}${b.descanso > 0 ? ` · descanso ${b.descanso} s` : ''}`
 }
 
 export const iconoDeBloque = (b) => (esLibre(b) ? '📝' : porId[b?.ej]?.icono || '❔')

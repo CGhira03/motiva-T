@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { cargarOCrearPerfil, cargarRegistros, guardarRegistro, guardarPlan, guardarPerfil, guardarMigracion } from './firebase/datos'
 import { useAuth } from './hooks/useAuth.jsx'
 import { hoy, ymd } from './logic/fechas'
+import { racha } from './logic/progreso'
 import { migrarPlan, migrarRegistros } from './logic/migracion'
 import Login from './pages/Login.jsx'
 import Hoy from './pages/Hoy.jsx'
@@ -12,6 +13,7 @@ import Perfil from './pages/Perfil.jsx'
 import BarraNav from './components/BarraNav.jsx'
 import Logo from './components/Logo.jsx'
 import MenuUsuario from './components/MenuUsuario.jsx'
+import Racha from './components/Racha.jsx'
 
 export default function App() {
   const user = useAuth()
@@ -100,18 +102,23 @@ export default function App() {
   if (error && !perfil) return <main><p className="error">{error}</p></main>
   if (!perfil) return <main><p className="suave">Cargando tus datos…</p></main>
 
+  const diasRacha = racha(perfil.plan, registros, perfil.inicio)
+
   return (
     <>
       <main className="con-nav">
         <div className="barra">
           <Logo />
-          <MenuUsuario
-            foto={perfil.foto}
-            nombre={perfil.nombre}
-            email={user.email}
-            actual={pantalla === 'perfil' ? pestanaPerfil : null}
-            onIr={irAPerfil}
-          />
+          <div className="barra-der">
+            <Racha dias={diasRacha} onClick={() => setPantalla('progreso')} />
+            <MenuUsuario
+              foto={perfil.foto}
+              nombre={perfil.nombre}
+              email={user.email}
+              actual={pantalla === 'perfil' ? pestanaPerfil : null}
+              onIr={irAPerfil}
+            />
+          </div>
         </div>
         {error && <p className="error">{error}</p>}
         {pantalla === 'hoy' && (

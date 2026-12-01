@@ -3,7 +3,9 @@ import Anillo from '../components/Anillo'
 import { hoy, ymd, numeroSemana, sumarDias, parseYmd } from '../logic/fechas'
 import { bloquesDelDia, porcentajeDia, racha } from '../logic/progreso'
 import { mensajeDelDia } from '../logic/mensajes'
-import { PESO_DEFAULT, caloriasBloque, iconoDeBloque, textoDeBloque } from '../logic/catalogo'
+import { PESO_DEFAULT, caloriasBloque, textoDeBloque } from '../logic/catalogo'
+import { IconoBloque } from '../components/Icono.jsx'
+import { Llama } from '../components/Racha.jsx'
 
 export default function Hoy({ perfil, registros, onCambiar, onIrARutinas }) {
   const [atras, setAtras] = useState(0)
@@ -55,7 +57,10 @@ export default function Hoy({ perfil, registros, onCambiar, onIrARutinas }) {
               ? mensajeDelDia(pct, dias)
               : pct === null ? 'Día de descanso.' : `Ese día hiciste el ${Math.round(pct * 100)}%.`}
           </div>
-          <div className="suave">Racha: {dias} día{dias === 1 ? '' : 's'}</div>
+          <div className={`racha-lin ${dias > 0 ? 'on' : ''}`}>
+            <Llama tam={20} encendida={dias > 0} />
+            {dias} día{dias === 1 ? '' : 's'} de racha
+          </div>
           {kcalTotal > 0 && <div className="suave">~{kcalHechas} de ~{kcalTotal} kcal</div>}
         </div>
       </div>
@@ -63,7 +68,7 @@ export default function Hoy({ perfil, registros, onCambiar, onIrARutinas }) {
       {sinPlan ? (
         <div className="tarjeta vacio">
           <h3>Armá tu primera rutina</h3>
-          <p className="suave">Todavía no tenés ejercicios cargados. Creala en un minuto con el generador, o armala vos día por día.</p>
+          <p className="suave">Todavía no tenés ejercicios cargados. Respondé unas preguntas y te ofrecemos opciones, o armala vos día por día.</p>
           <button className="boton" onClick={onIrARutinas}>Crear mi rutina</button>
         </div>
       ) : (
@@ -81,7 +86,7 @@ export default function Hoy({ perfil, registros, onCambiar, onIrARutinas }) {
             onClick={() => alternar(i)}
           >
             <span className="check">{listo ? '✓' : ''}</span>
-            <span className="icono-bloque" aria-hidden="true">{iconoDeBloque(b)}</span>
+            <span className="icono-bloque" aria-hidden="true"><IconoBloque b={b} tam={26} /></span>
             <span className="texto">
               {textoDeBloque(b, semana)}
               {k > 0 && <small className="kcal">~{k} kcal</small>}

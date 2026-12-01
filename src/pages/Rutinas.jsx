@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { OBJETIVOS, generarPlan } from '../logic/generador'
 import { diaSemana, hoy, numeroSemana } from '../logic/fechas'
 import {
-  PESO_DEFAULT, porId, esLibre, bloqueNuevo, limpiarBloque, caloriasBloque, admiteProgresion,
+  PESO_DEFAULT, porId, esLibre, bloqueNuevo, limpiarBloque, caloriasBloque,
 } from '../logic/catalogo'
 import SelectorEjercicio from '../components/SelectorEjercicio.jsx'
+import Encuesta from '../components/Encuesta.jsx'
+import CamposBloque from '../components/CamposBloque.jsx'
+import { Icono, IconoEjercicio } from '../components/Icono.jsx'
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const CORTO = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
-const MAX = 12
+const MAX = 16
 
 const copiar = (p) => Object.fromEntries(DIAS.map((_, i) => [i, [...(p[i] || [])]]))
 const limpiar = (p) =>
@@ -20,38 +22,14 @@ const estaVacio = (p) => DIAS.every((_, i) => !(p[i] || []).length)
 function EditorBloque({ b, kg, semana, onCambiar }) {
   const e = porId[b.ej]
   if (!e) return <div className="ej-fila suave">Ejercicio no disponible</div>
-  const progresivo = admiteProgresion(e) && b.prog
-  const campo = (clave, etiqueta) => (
-    <label className="num">
-      {etiqueta}
-      <input
-        type="number"
-        inputMode="numeric"
-        min="1"
-        value={b[clave] ?? ''}
-        onChange={(ev) => onCambiar({ ...b, [clave]: Number(ev.target.value) })}
-      />
-    </label>
-  )
   return (
     <div className="ej-fila">
-      <div className="ej-cab"><span aria-hidden="true">{e.icono}</span><b>{e.nombre}</b></div>
-      <div className="ej-campos">
-        {e.medida === 't' && !progresivo && campo('min', 'Minutos')}
-        {e.medida === 's' && <>{campo('series', 'Series')}{campo('seg', 'Segundos')}</>}
-        {e.medida === 'r' && <>{campo('series', 'Series')}{campo('reps', 'Repeticiones')}</>}
+      <div className="ej-cab">
+        <IconoEjercicio e={e} tam={22} />
+        <b>{e.nombre}</b>
         <span className="kcal-estim">~{caloriasBloque(b, kg, semana)} kcal</span>
       </div>
-      {admiteProgresion(e) && (
-        <label className="check-lin">
-          <input
-            type="checkbox"
-            checked={!!b.prog}
-            onChange={(ev) => onCambiar({ ...b, prog: ev.target.checked })}
-          />
-          Progresivo: sube solo cada 2 semanas hasta 30 min seguidos
-        </label>
-      )}
+      <CamposBloque b={b} onCambiar={onCambiar} />
     </div>
   )
 }
@@ -59,11 +37,8 @@ function EditorBloque({ b, kg, semana, onCambiar }) {
 export default function Rutinas({ perfil, onGuardarPlan, onIrAPerfil }) {
   const [plan, setPlan] = useState(copiar(perfil.plan))
   const [dia, setDia] = useState(diaSemana(hoy()))
-  const [verGen, setVerGen] = useState(estaVacio(perfil.plan))
   const [selector, setSelector] = useState(false)
-  const [objetivo, setObjetivo] = useState('correr')
-  const [dias, setDias] = useState(4)
-  const [minutos, setMinutos] = useState(30)
+  const [encuesta, setEncuesta] = useState(false)
   const [estado, setEstado] = useState('')
 
   const kg = perfil.pesoKg || PESO_DEFAULT
@@ -86,10 +61,10 @@ export default function Rutinas({ perfil, onGuardarPlan, onIrAPerfil }) {
       return b
     })
 
-  function generar() {
-    setPlan(copiar(generarPlan(objetivo, dias, minutos)))
-    setVerGen(false)
-    setEstado('Rutina generada. Revisala día por día y tocá Guardar plan.')
+  function usarRutina(nuevo) {
+    setPlan(copiar(nuevo))
+    setEncuesta(false)
+    setEstado('Rutina cargada. Revisala día por día y tocá Guardar plan.')
   }
 
   function descartar() {
@@ -114,7 +89,7 @@ export default function Rutinas({ perfil, onGuardarPlan, onIrAPerfil }) {
       <h2 className="titulo-pantalla">Rutinas</h2>
       {estaVacio(perfil.plan) && (
         <p className="suave">
-          Todavía no tenés rutina. Armá una base con el generador o agregá ejercicios día por día.
+          Todavía no tenés rutina. Respondé unas preguntas y te ofrecemos opciones, o agregá ejercicios día por día.
         </p>
       )}
       {!perfil.pesoKg && (
@@ -125,36 +100,11 @@ export default function Rutinas({ perfil, onGuardarPlan, onIrAPerfil }) {
       )}
 
       <div className="tarjeta">
-        <button className="encabezado-plegable" onClick={() => setVerGen(!verGen)} aria-expanded={verGen}>
-          <span>
-            <b>Generador de rutinas</b>
-            <small>Armá una base y después ajustala</small>
-          </span>
-          <span aria-hidden="true" className="mas">{verGen ? '−' : '+'}</span>
-        </button>
-        {verGen && (
-          <div className="generador">
-            <label>
-              Objetivo
-              <select value={objetivo} onChange={(e) => setObjetivo(e.target.value)}>
-                {Object.entries(OBJETIVOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-            </label>
-            <label>
-              Días de entrenamiento por semana
-              <select value={dias} onChange={(e) => setDias(Number(e.target.value))}>
-                {[3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <label>
-              Minutos de caminata
-              <select value={minutos} onChange={(e) => setMinutos(Number(e.target.value))}>
-                {[20, 30, 45].map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <button className="boton" onClick={generar}>Generar rutina</button>
-          </div>
-        )}
+        <h3>Armar mi rutina</h3>
+        <p className="suave" style={{ marginTop: 0 }}>
+          Respondé unas preguntas sobre tu objetivo, tu tiempo y tu equipo, y te ofrecemos rutinas a tu medida.
+        </p>
+        <button className="boton" onClick={() => setEncuesta(true)}>Empezar</button>
       </div>
 
       <div className="tira" role="group" aria-label="Días de la semana">
@@ -186,7 +136,7 @@ export default function Rutinas({ perfil, onGuardarPlan, onIrAPerfil }) {
             </div>
             {esLibre(b) ? (
               <div className="ej-fila">
-                <div className="ej-cab"><span aria-hidden="true">📝</span><b>Texto del plan anterior</b></div>
+                <div className="ej-cab"><Icono n="texto" tam={22} /><b>Texto del plan anterior</b></div>
                 <p className="suave chico texto-antiguo">{b}</p>
               </div>
             ) : (
@@ -221,6 +171,7 @@ export default function Rutinas({ perfil, onGuardarPlan, onIrAPerfil }) {
           onElegir={(e) => { agregar(bloqueNuevo(e)); setSelector(false) }}
         />
       )}
+      {encuesta && <Encuesta perfil={perfil} onElegir={usarRutina} onCerrar={() => setEncuesta(false)} />}
     </>
   )
 }

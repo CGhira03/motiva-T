@@ -1,3 +1,5 @@
+import { IconoInsignia } from './Icono.jsx'
+
 export default function Insignias({ lista }) {
   const ganadas = lista.filter((i) => i.ganada).length
   return (
@@ -15,7 +17,7 @@ export default function Insignias({ lista }) {
       <div className="logros">
         {lista.map((i) => (
           <div key={i.id} className={`logro ${i.ganada ? 'ganada' : ''}`}>
-            <span className="medalla" aria-hidden="true">{i.icono}</span>
+            <span className="medalla" aria-hidden="true"><IconoInsignia i={i} tam={40} /></span>
             <b>{i.nombre}</b>
             <small>{i.ganada ? '¡Conseguida!' : i.detalle}</small>
             {!i.ganada && (

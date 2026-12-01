@@ -1,4 +1,4 @@
-import { porId, admiteProgresion } from './catalogo'
+import { porId, admiteProgresion, admiteIntervalos, esCaminata } from './catalogo'
 
 // Ejercicios que se hacen por intervalos: [segundos de trabajo, segundos de descanso]
 const INTERVALOS = {
@@ -33,6 +33,17 @@ export function pasosDeBloque(b, semana = 1) {
       const fase = TROTE[Math.min(3, Math.ceil(Math.max(1, semana) / 2) - 1)]
       return fase.map(([k, min]) => (k === 't' ? trabajo(min * 60, 'Trote') : descanso(min * 60, 'Caminata')))
     }
+    if (admiteIntervalos(e) && b.intervalos) {
+      const { trote, camina, vueltas } = b.intervalos
+      const rapido = e.id === 'trote_suave' || esCaminata(e) ? 'Trote' : e.nombre
+      const pasos = []
+      for (let v = 1; v <= vueltas; v++) {
+        const detalle = `Vuelta ${v} de ${vueltas}`
+        if (trote > 0) pasos.push(trabajo(trote * 60, rapido, detalle))
+        if (camina > 0) pasos.push(descanso(camina * 60, 'Caminata', detalle))
+      }
+      return pasos
+    }
     const iv = INTERVALOS[e.id]
     if (iv) {
       const vueltas = Math.max(1, Math.round((b.min * 60) / iv[0]))
@@ -47,7 +58,7 @@ export function pasosDeBloque(b, semana = 1) {
   }
 
   const series = b.series || 1
-  const pausa = descansoEntreSeries(e)
+  const pausa = b.descanso > 0 ? b.descanso : descansoEntreSeries(e)
   const pasos = []
   for (let s = 1; s <= series; s++) {
     const detalle = `Serie ${s} de ${series}`
@@ -76,7 +87,7 @@ export function pasosDeRutina(items, semana = 1) {
       const ultimo = k === pasos.length - 1
       todos.push({
         ...p,
-        ej: { nombre: e.nombre, icono: e.icono, n: n + 1, de: total },
+        ej: { id: e.id, nombre: e.nombre, icono: e.icono, n: n + 1, de: total },
         ultimo,
         marca: ultimo && idx != null ? idx : null,
       })
