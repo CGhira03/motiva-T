@@ -1,4 +1,6 @@
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
+import {
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, writeBatch,
+} from 'firebase/firestore'
 import { db } from './config'
 import { PLAN_VACIO } from '../logic/plan'
 import { hoy, ymd } from '../logic/fechas'
@@ -53,3 +55,28 @@ export async function guardarMigracion(uid, plan, registrosNuevos) {
   })
   await lote.commit()
 }
+
+// ----- Salidas con GPS y pasos cargados a mano -----
+export async function cargarActividades(uid) {
+  const q = query(collection(db, 'motivat_usuarios', uid, 'actividades'), orderBy('inicio', 'desc'), limit(300))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
+
+export async function guardarActividad(uid, actividad) {
+  const ref = await addDoc(collection(db, 'motivat_usuarios', uid, 'actividades'), actividad)
+  return { id: ref.id, ...actividad }
+}
+
+export const borrarActividad = (uid, id) => deleteDoc(doc(db, 'motivat_usuarios', uid, 'actividades', id))
+
+// Devuelve { '2026-12-10': 2500, ... }
+export async function cargarPasosExtra(uid) {
+  const snap = await getDocs(collection(db, 'motivat_usuarios', uid, 'pasos'))
+  const resultado = {}
+  snap.forEach((d) => { resultado[d.id] = d.data().extra || 0 })
+  return resultado
+}
+
+export const guardarPasosExtra = (uid, fecha, extra) =>
+  setDoc(doc(db, 'motivat_usuarios', uid, 'pasos', fecha), { extra })

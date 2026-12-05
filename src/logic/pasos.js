@@ -1,4 +1,4 @@
-import { porId, admiteProgresion, admiteIntervalos, esCaminata } from './catalogo'
+import { porId, admiteProgresion, admiteIntervalos, esCaminata, admiteGps, tipoDeSalida } from './catalogo'
 
 // Ejercicios que se hacen por intervalos: [segundos de trabajo, segundos de descanso]
 const INTERVALOS = {
@@ -87,7 +87,7 @@ export function pasosDeRutina(items, semana = 1) {
       const ultimo = k === pasos.length - 1
       todos.push({
         ...p,
-        ej: { id: e.id, nombre: e.nombre, icono: e.icono, n: n + 1, de: total },
+        ej: { id: e.id, nombre: e.nombre, icono: e.icono, n: n + 1, de: total, gps: admiteGps(e), tipoSalida: tipoDeSalida(b) },
         ultimo,
         marca: ultimo && idx != null ? idx : null,
       })
@@ -106,3 +106,8 @@ export function pasosManual(segTrabajo, segDescanso, rondas) {
 }
 
 export const duracionSeg = (pasos) => pasos.reduce((s, p) => s + (p.segundos || 0), 0)
+
+// Salida libre (caminar o correr sin tiempo fijo): un solo paso que cuenta hacia arriba
+export const pasosLibre = (tipo) => [
+  { tipo: 'libre', libre: true, segundos: 0, titulo: 'Salida libre', detalle: '', ej: null, tipoSalida: tipo },
+]

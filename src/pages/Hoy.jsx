@@ -6,8 +6,9 @@ import { mensajeDelDia } from '../logic/mensajes'
 import { PESO_DEFAULT, caloriasBloque, textoDeBloque } from '../logic/catalogo'
 import { IconoBloque } from '../components/Icono.jsx'
 import { Llama } from '../components/Racha.jsx'
+import PasosHoy from '../components/PasosHoy.jsx'
 
-export default function Hoy({ perfil, registros, onCambiar, onIrARutinas }) {
+export default function Hoy({ perfil, registros, onCambiar, onIrARutinas, pasos }) {
   const [atras, setAtras] = useState(0)
   const fecha = sumarDias(hoy(), -atras)
   const esHoy = atras === 0
@@ -64,6 +65,8 @@ export default function Hoy({ perfil, registros, onCambiar, onIrARutinas }) {
           {kcalTotal > 0 && <div className="suave">~{kcalHechas} de ~{kcalTotal} kcal</div>}
         </div>
       </div>
+
+      {pasos && <PasosHoy fecha={clave} esHoy={esHoy} pasos={pasos} />}
 
       {sinPlan ? (
         <div className="tarjeta vacio">

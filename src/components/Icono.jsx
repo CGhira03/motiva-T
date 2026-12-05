@@ -1,7 +1,8 @@
 import { GLIFOS } from '../data/glifos'
 import { porId, esLibre } from '../logic/catalogo'
 
-// Qué ícono usa cada ejercicio. Los que no figuran usan el ícono de su categoría.
+// Respaldo: cada ejercicio tiene su ícono propio en glifos.js; si alguno nuevo todavía no lo tiene,
+// usa uno de esta lista o el de su categoría.
 const GLIFO_DE_EJERCICIO = {
   trote_suave: 'corredor', correr_medio: 'corredor', correr_rapido: 'corredor', intervalos: 'corredor', trail: 'corredor', rodillas_altas: 'corredor',
   caminar_suave: 'caminante', caminar_rapido: 'caminante', caminar_cuesta: 'caminante', caminar_perro: 'caminante',
@@ -19,6 +20,8 @@ const GLIFO_DE_EJERCICIO = {
 const GLIFO_DE_INSIGNIA = {
   primero: 'bandera', dia: 'check', r3: 'llama', r7: 'calendario', sp: 'copa',
   r14: 'rayo', b50: 'diana', b100: 'medalla', r30: 'estrella',
+  pasos1: 'pasos', pmeta: 'meta', pr3: 'zapatilla', pr7: 'calendario', p10k: 'rayo', ptot: 'medalla',
+  km1: 'pin', km5: 'ruta', km10: 'copa', kmtot: 'estrella',
 }
 
 function elemento(el, k) {
@@ -66,7 +69,7 @@ const Emoji = ({ texto, tam }) => (
 
 export function IconoEjercicio({ e, tam = 24 }) {
   if (!e) return null
-  const clave = GLIFO_DE_EJERCICIO[e.id] ?? e.cat
+  const clave = GLIFOS[e.id] ? e.id : GLIFO_DE_EJERCICIO[e.id] ?? e.cat
   return GLIFOS[clave] ? <Icono n={clave} tam={tam} /> : <Emoji texto={e.icono} tam={tam} />
 }
 

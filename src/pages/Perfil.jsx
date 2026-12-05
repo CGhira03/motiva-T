@@ -22,7 +22,7 @@ const desdePerfil = (p) => ({
 
 const PESTANAS = [['datos', 'Datos'], ['insignias', 'Insignias'], ['config', 'Configuración']]
 
-export default function Perfil({ perfil, registros, email, onGuardar, pestana, onPestana }) {
+export default function Perfil({ perfil, registros, email, onGuardar, pestana, onPestana, pasosResumen }) {
   const [f, setF] = useState(desdePerfil(perfil))
   const [msg, setMsg] = useState({ ok: true, texto: '' })
   const [guardando, setGuardando] = useState(false)
@@ -86,7 +86,7 @@ export default function Perfil({ perfil, registros, email, onGuardar, pestana, o
     const semanas = resumenSemanas(perfil.plan, registros, perfil.inicio)
     const { hechos, completos } = estadisticas(semanas)
     const mejor = mejorRacha(perfil.plan, registros, perfil.inicio)
-    return calcularInsignias({ hechos, completos, mejor, semanas })
+    return calcularInsignias({ hechos, completos, mejor, semanas, pasos: pasosResumen })
   }
 
   const pieGuardar = (

@@ -4,6 +4,7 @@ import {
   racha, mejorRacha, resumenSemanas, estadisticas, resumenDia, formatoMin,
 } from '../logic/progreso'
 import { proximoHito } from '../logic/mensajes'
+import PasosProgreso from '../components/PasosProgreso.jsx'
 import { PESO_DEFAULT } from '../logic/catalogo'
 
 function claseDia(d) {
@@ -16,7 +17,7 @@ function claseDia(d) {
 
 const num = (n) => n.toLocaleString('es-AR')
 
-export default function Progreso({ perfil, registros }) {
+export default function Progreso({ perfil, registros, pasosInfo, actividades = [], onBorrarActividad }) {
   const { plan, inicio } = perfil
   const kg = perfil.pesoKg || PESO_DEFAULT
   const semanaActual = Math.min(numeroSemana(hoy(), inicio), 8)
@@ -65,6 +66,10 @@ export default function Progreso({ perfil, registros }) {
       <p className="suave chico">
         Totales desde el inicio. El tiempo cuenta solo el trabajo, sin descansos entre series. Las calorías se estiman con {kg} kg.
       </p>
+
+      {pasosInfo && (
+        <PasosProgreso resumen={pasosInfo.resumen} meta={pasosInfo.meta} actividades={actividades} onBorrar={onBorrarActividad} />
+      )}
 
       <div className="tarjeta">
         <h3>Cumplimiento por semana</h3>

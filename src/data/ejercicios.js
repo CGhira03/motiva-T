@@ -70,6 +70,10 @@ const FILAS = [
   ['elevacion_talones', 'Elevaciones de talones', 'calistenia', '🦶', 3.0, 'r', 'ninguno', 1, 2.5],
   ['sentadilla_pared', 'Sentadilla isométrica en pared', 'calistenia', '🧱', 3.8, 's', 'ninguno', 2, 0],
   ['salto_cajon', 'Saltos al cajón', 'calistenia', '📦', 8.0, 'r', 'otro', 3, 3],
+  ['sentadilla_sumo', 'Sentadilla sumo', 'calistenia', '🦵', 5.0, 'r', 'ninguno', 1, 3.5],
+  ['zancada_caminando', 'Zancadas caminando', 'calistenia', '🚶', 4.5, 'r', 'ninguno', 1, 3.5],
+  ['puente_unilateral', 'Puente de glúteos a una pierna', 'calistenia', '🌉', 4.0, 'r', 'ninguno', 2, 3],
+  ['flexiones_diamante', 'Flexiones diamante', 'calistenia', '💪', 5.0, 'r', 'ninguno', 3, 3],
 
   // ---- Abdominales y core
   ['plancha', 'Plancha frontal', 'core', '🛡️', 3.8, 's', 'ninguno', 1, 0],
@@ -83,6 +87,9 @@ const FILAS = [
   ['bicicleta_abd', 'Abdominales bicicleta', 'core', '🚲', 3.8, 'r', 'ninguno', 2, 2.5],
   ['russian_twist', 'Giros rusos (russian twist)', 'core', '🌪️', 3.8, 'r', 'ninguno', 2, 2.5],
   ['rueda_abd', 'Rueda abdominal', 'core', '🛞', 5.0, 'r', 'otro', 3, 4],
+  ['plancha_toque_hombro', 'Plancha con toque de hombro', 'core', '🛡️', 4.0, 'r', 'ninguno', 2, 2.5],
+  ['pallof_press', 'Pallof press con banda', 'core', '🎗️', 3.8, 'r', 'banda', 2, 3.5],
+  ['lenador', 'Leñador con banda (woodchop)', 'core', '🪓', 4.0, 'r', 'banda', 2, 3],
 
   // ---- Pesas y máquinas
   ['press_banca', 'Press de banca', 'pesas', '🏋️', 5.0, 'r', 'barra', 2, 4],
@@ -103,6 +110,17 @@ const FILAS = [
   ['kettlebell_swing', 'Swing con pesa rusa', 'pesas', '🔔', 8.0, 'r', 'otro', 3, 2.5],
   ['paseo_granjero', 'Paseo del granjero', 'pesas', '🧳', 5.0, 't', 'mancuernas', 2, 0],
   ['remo_banda', 'Remo con banda elástica', 'pesas', '🎗️', 3.5, 'r', 'banda', 1, 3.5],
+  ['press_inclinado', 'Press inclinado con mancuernas', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 2, 4],
+  ['aperturas', 'Aperturas con mancuernas', 'pesas', '🏋️', 3.5, 'r', 'mancuernas', 2, 3.5],
+  ['vuelos_posteriores', 'Vuelos posteriores', 'pesas', '🏋️', 3.5, 'r', 'mancuernas', 2, 3.5],
+  ['remo_barra', 'Remo con barra', 'pesas', '🏋️', 5.0, 'r', 'barra', 3, 4],
+  ['curl_martillo', 'Curl martillo', 'pesas', '💪', 3.5, 'r', 'mancuernas', 1, 3.5],
+  ['press_frances', 'Press francés (tríceps)', 'pesas', '💪', 3.5, 'r', 'mancuernas', 2, 3.5],
+  ['zancada_mancuernas', 'Zancadas con mancuernas', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 2, 4],
+  ['peso_muerto_unilateral', 'Peso muerto a una pierna', 'pesas', '🏋️', 5.0, 'r', 'mancuernas', 3, 4],
+  ['face_pull', 'Face pull con banda', 'pesas', '🎗️', 3.5, 'r', 'banda', 1, 3.5],
+  ['extension_cuadriceps', 'Extensión de cuádriceps (máquina)', 'pesas', '🦵', 4.0, 'r', 'maquina', 1, 3.5],
+  ['curl_femoral', 'Curl femoral (máquina)', 'pesas', '🦵', 4.0, 'r', 'maquina', 1, 3.5],
 
   // ---- Movilidad y yoga
   ['tobillos', 'Movilidad de tobillos', 'movilidad', '🦶', 2.3, 't', 'ninguno', 1, 0],
@@ -117,6 +135,12 @@ const FILAS = [
   ['pilates', 'Pilates', 'movilidad', '🌿', 3.0, 't', 'ninguno', 2, 0],
   ['tai_chi', 'Tai chi', 'movilidad', '☯️', 3.0, 't', 'ninguno', 1, 0],
   ['respiracion', 'Respiración y relajación', 'movilidad', '🌬️', 1.3, 't', 'ninguno', 1, 0],
+  ['postura_nino', 'Postura del niño', 'movilidad', '🧘', 2.0, 't', 'ninguno', 1, 0],
+  ['perro_boca_abajo', 'Perro boca abajo', 'movilidad', '🧘', 2.8, 't', 'ninguno', 1, 0],
+  ['cobra', 'Postura de la cobra', 'movilidad', '🧘', 2.3, 't', 'ninguno', 1, 0],
+  ['estiramiento_isquios', 'Estiramiento de isquiotibiales', 'movilidad', '🙆', 2.3, 't', 'ninguno', 1, 0],
+  ['estiramiento_cuadriceps', 'Estiramiento de cuádriceps', 'movilidad', '🙆', 2.3, 't', 'ninguno', 1, 0],
+  ['rotacion_toracica', 'Rotación torácica', 'movilidad', '🔄', 2.3, 't', 'ninguno', 1, 0],
 
   // ---- Deportes de equipo
   ['futbol', 'Fútbol (recreativo)', 'equipo', '⚽', 7.0, 't', 'cancha', 2, 0],

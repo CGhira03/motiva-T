@@ -113,3 +113,22 @@ export function textoDeBloque(b, semana = 1) {
 }
 
 export const iconoDeBloque = (b) => (esLibre(b) ? '📝' : porId[b?.ej]?.icono || '❔')
+
+// Caminatas, trotes y carreras: se pueden registrar con GPS (ruta, kilómetros y pasos)
+const GPS_IDS = [
+  'trote_suave', 'correr_medio', 'correr_rapido', 'intervalos', 'trail',
+  'caminar_suave', 'caminar_rapido', 'caminar_cuesta', 'caminar_perro',
+  'senderismo', 'trekking_mochila', 'caminata_nordica',
+]
+export const admiteGps = (e) => GPS_IDS.includes(e?.id)
+
+// Qué tipo de salida es, para estimar el largo del paso: 'caminata' | 'trote' | 'carrera'
+export function tipoDeSalida(b) {
+  const e = porId[b?.ej]
+  if (!e) return 'caminata'
+  if (esCaminata(e) || ['senderismo', 'trekking_mochila', 'caminata_nordica'].includes(e.id)) {
+    return b.intervalos?.trote > 0 ? 'trote' : 'caminata'
+  }
+  if (['correr_rapido', 'intervalos', 'trail'].includes(e.id)) return 'carrera'
+  return 'trote'
+}

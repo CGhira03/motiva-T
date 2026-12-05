@@ -2,14 +2,14 @@
 // y se filtra por equipo, nivel, impacto y molestias, como en la lógica de un preparador físico.
 
 export const GRUPOS = {
-  rodilla: ['sentadillas', 'sentadilla_goblet', 'sentadilla_barra', 'prensa', 'estocadas', 'sentadilla_bulgara', 'sentadilla_pared'],
-  cadera: ['puentes_gluteos', 'peso_muerto_rumano', 'peso_muerto', 'hip_thrust', 'patada_gluteo'],
-  empuje_h: ['flexiones_rodillas', 'flexiones_inclinadas', 'flexiones', 'press_mancuernas', 'press_banca', 'press_pecho_maquina', 'fondos_silla'],
+  rodilla: ['sentadillas', 'sentadilla_goblet', 'sentadilla_barra', 'prensa', 'estocadas', 'sentadilla_bulgara', 'sentadilla_pared', 'sentadilla_sumo', 'zancada_caminando', 'zancada_mancuernas', 'extension_cuadriceps'],
+  cadera: ['puentes_gluteos', 'peso_muerto_rumano', 'peso_muerto', 'hip_thrust', 'patada_gluteo', 'puente_unilateral', 'peso_muerto_unilateral', 'curl_femoral'],
+  empuje_h: ['flexiones_rodillas', 'flexiones_inclinadas', 'flexiones', 'press_mancuernas', 'press_banca', 'press_pecho_maquina', 'fondos_silla', 'flexiones_diamante', 'press_inclinado', 'aperturas'],
   empuje_v: ['press_militar', 'flexiones_pica', 'elevaciones_laterales'],
-  traccion_h: ['remo_invertido', 'remo_mancuerna', 'remo_banda'],
+  traccion_h: ['remo_invertido', 'remo_mancuerna', 'remo_banda', 'remo_barra', 'vuelos_posteriores', 'face_pull'],
   traccion_v: ['jalon', 'dominadas'],
-  brazos: ['curl_biceps', 'triceps_extension'],
-  core: ['plancha', 'plancha_lateral', 'bicho_muerto', 'bird_dog', 'hollow', 'crunch', 'elevacion_piernas', 'bicicleta_abd', 'russian_twist', 'superman', 'rueda_abd'],
+  brazos: ['curl_biceps', 'triceps_extension', 'curl_martillo', 'press_frances'],
+  core: ['plancha', 'plancha_lateral', 'bicho_muerto', 'bird_dog', 'hollow', 'crunch', 'elevacion_piernas', 'bicicleta_abd', 'russian_twist', 'superman', 'rueda_abd', 'plancha_toque_hombro', 'pallof_press', 'lenador'],
   gemelos: ['elevacion_talones'],
 }
 
@@ -22,9 +22,9 @@ export const ALTO_IMPACTO = [
 
 // Ejercicios que se evitan según la molestia que marque la persona
 export const EVITAR = {
-  rodilla: ['sentadillas', 'sentadilla_goblet', 'sentadilla_barra', 'sentadilla_bulgara', 'sentadilla_pared', 'estocadas', 'prensa', 'step'],
-  lumbar: ['peso_muerto', 'peso_muerto_rumano', 'sentadilla_barra', 'kettlebell_swing', 'rueda_abd', 'russian_twist', 'superman', 'elevacion_piernas'],
-  hombro: ['press_militar', 'flexiones_pica', 'fondos_silla', 'dominadas', 'elevaciones_laterales', 'press_banca', 'press_mancuernas', 'press_pecho_maquina', 'flexiones'],
+  rodilla: ['sentadillas', 'sentadilla_goblet', 'sentadilla_barra', 'sentadilla_bulgara', 'sentadilla_pared', 'estocadas', 'prensa', 'step', 'sentadilla_sumo', 'zancada_caminando', 'zancada_mancuernas', 'extension_cuadriceps'],
+  lumbar: ['peso_muerto', 'peso_muerto_rumano', 'sentadilla_barra', 'kettlebell_swing', 'rueda_abd', 'russian_twist', 'superman', 'elevacion_piernas', 'peso_muerto_unilateral', 'remo_barra', 'lenador'],
+  hombro: ['press_militar', 'flexiones_pica', 'fondos_silla', 'dominadas', 'elevaciones_laterales', 'press_banca', 'press_mancuernas', 'press_pecho_maquina', 'flexiones', 'press_inclinado', 'aperturas', 'vuelos_posteriores', 'flexiones_diamante', 'press_frances', 'plancha_toque_hombro'],
 }
 
 export const EQUIPO_PERMITIDO = {

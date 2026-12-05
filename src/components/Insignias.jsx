@@ -25,7 +25,7 @@ export default function Insignias({ lista }) {
                 <div className="barra-fina" aria-hidden="true">
                   <i style={{ width: `${(Math.min(i.valor, i.meta) / i.meta) * 100}%` }} />
                 </div>
-                {i.meta > 1 && <small className="logro-num">{Math.min(i.valor, i.meta)} / {i.meta}</small>}
+                {i.meta > 1 && <small className="logro-num">{Math.min(i.valor, i.meta).toLocaleString('es-AR')} / {i.meta.toLocaleString('es-AR')}</small>}
               </>
             )}
           </div>
